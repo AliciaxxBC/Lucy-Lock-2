@@ -203,19 +203,19 @@ function isDisabledElement(element: Element): boolean {
 
 /** Icon tile colours (Apple system palette, dark). */
 export const TINT = {
-    bronze: "#d1a94f",
+    bronze: "#00A8E8",
     orange: "#ff9f0a",
     yellow: "#ffd60a",
     green: "#30d158",
     blue: "#0a84ff",
     purple: "#bf5af2",
     red: "#ff453a",
-    gray: "#8e8e93"
+    gray: "#607D9B"
 } as const;
 
 /** Glyph colour that stays legible on a tile of colour `tint`. */
 function tileInk(tint: string): string {
-    return tint === TINT.yellow ? "#3d3000" : tint === TINT.bronze ? "#2b1d06" : "#fff";
+    return tint === TINT.yellow ? "#3d3000" : tint === TINT.bronze ? "#04111f" : "#fff";
 }
 
 /** Size units (1 = 1% of the canvas' smaller side). */
@@ -314,8 +314,8 @@ export abstract class Screen {
         const ctx = MainCanvas;
         ctx.save();
         const light = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-        light.addColorStop(0, "#ddd0b4");
-        light.addColorStop(1, "#d1c2a2");
+        light.addColorStop(0, "#0A1128");
+        light.addColorStop(1, "#050A14");
         ctx.fillStyle = light;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         ctx.restore();
