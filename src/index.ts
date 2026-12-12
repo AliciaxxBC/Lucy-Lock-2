@@ -1,5 +1,5 @@
 import { MOD_KEY, MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
-import { announceUpdateIfNeeded } from "@/changelog";
+import { announceSaveResetIfNeeded, announceUpdateIfNeeded } from "@/changelog";
 import { loadPadlockFeature } from "@/features/padlock";
 import { loadRemoteControl } from "@/features/remoteControl";
 import { t } from "@/i18n";
@@ -13,6 +13,7 @@ import { setUiTexts } from "@/sdk/ui/texts";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { faFeatherPointed } from "@fortawesome/free-solid-svg-icons";
 import { startTelemetry } from "@/features/telemetry";
+import { registerCommandHelp } from "@/features/commandHelp";
 
 async function initialize(): Promise<void> {
     let ok = runStep(loadStorage);
@@ -27,6 +28,7 @@ async function initialize(): Promise<void> {
     });
     ok = runStep(registerSettingsMenu) && ok;
     ok = runStep(loadRemoteControl) && ok;
+    runStep(registerCommandHelp);
 
     const padlock = await loadPadlockFeature().catch((error) => {
         logger.error("Failed to load the Divine Padlock:", error);
@@ -39,6 +41,7 @@ async function initialize(): Promise<void> {
         toasts.error({ title: t("toasts.mod_failed", { name: MOD_NAME }), message: MOD_VERSION, duration: 10000 });
     }
     runStep(announceUpdateIfNeeded);
+    runStep(announceSaveResetIfNeeded);
     runStep(startTelemetry);
 }
 

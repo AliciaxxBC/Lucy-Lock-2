@@ -1,13 +1,6 @@
 import { t } from "@/i18n";
 import { cloneDeep, isEqual } from "lodash-es";
-import {
-    AttemptLimiter,
-    createStoredCombination,
-    isCombinationReset,
-    verifyCombination,
-    type AttemptState,
-    type StoredCombination
-} from "@/core/combination";
+import { AttemptLimiter, createStoredCombination, isCombinationReset, verifyCombination, type AttemptState, type StoredCombination } from "@/core/combination";
 import { changedConfigFields, type ConfigField } from "@/core/configChanges";
 import { canSetKeyHolderRole, canUseBaseLock, isBaseLockApplicable, soleKeyPermission } from "@/core/roles";
 import type { PadlockConfig } from "@/core/types";
@@ -16,31 +9,10 @@ import { modStorage, saveStorage, schedulePersist } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { runInternal } from "./guards";
-import { applyEffectiveBaseLock, ensureValidatedLock } from "./lockItem";
-import {
-    assignSyncedConfig,
-    getPadlockSettings,
-    getSavedItemData,
-    hasKeyToPadlock,
-    hasSoleKey,
-    isSelfPlaced,
-    materializeSyncedConfig,
-    memberHoldsKeyTo,
-    playerLocks,
-    removePadlockEntry,
-    selfSetupEndsAt,
-    unsyncGroups,
-    type RemovalReason
-} from "./registry";
+import { applyEffectiveBaseLock, ensureValidatedLock, scheduleAppearancePush } from "./lockItem";
+import { assignSyncedConfig, getPadlockSettings, getSavedItemData, hasKeyToPadlock, hasSoleKey, isSelfPlaced, detachFromSync, memberHoldsKeyTo, playerLocks, removePadlockEntry, selfSetupEndsAt, type RemovalReason } from "./registry";
 import { penalizeWrongCombination } from "./penalty";
-import {
-    baseLockChangeContext,
-    baseLockContextWithPlayer,
-    isBaseLockAllowedByPlayerRules,
-    relationshipBetween,
-    relationshipWithPlayer,
-    wearerLockState
-} from "./relations";
+import { baseLockChangeContext, baseLockContextWithPlayer, isBaseLockAllowedByPlayerRules, relationshipBetween, relationshipWithPlayer, wearerLockState } from "./relations";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
 
@@ -150,8 +122,8 @@ async function checkUpdateCombination(sender: Character | number, groups: readon
 /** Also un-syncs the group. */
 export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, by: number): Promise<ConfigField[]> {
     const before = cloneDeep(getPadlockSettings(Player, group));
-    materializeSyncedConfig(group);
-    const entry = playerLocks()[group];
+    // Out of the sync group first: a base lock fallback below then keeps this edit.
+    const entry = detachFromSync(group);
     if (!entry || !before) return [];
 
     if (update.unlockTime !== undefined) {
@@ -203,12 +175,9 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
             const before = [item.Property?.LockedBy, item.Property?.LockMemberNumber];
             entry.baseLock = ensureValidatedLock(item, group, entry.owner, update.baseLock);
             entry.item = getSavedItemData(item);
-            if (before[0] !== item.Property?.LockedBy || before[1] !== item.Property?.LockMemberNumber) {
-                runInternal(() => ChatRoomCharacterUpdate(Player));
-            }
+            if (before[0] !== item.Property?.LockedBy || before[1] !== item.Property?.LockMemberNumber) scheduleAppearancePush(100);
         }
     }
-    unsyncGroups([group]);
     const changed = logConfigChange(group, before, by);
     saveStorage();
     return changed;
