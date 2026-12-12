@@ -6,6 +6,8 @@ A [Bondage Club](https://www.bondage-europe.com/) mod that adds the **Divine Pad
 
 **Tampermonkey (recommended, auto-updates):** install [Tampermonkey](https://www.tampermonkey.net/), open [divine-padlock.user.js](https://github.com/Stro0dle/divine-padlock/raw/main/divine-padlock.user.js) and click **Install**.
 
+**FUSAM** (very easy to install, can be enabled for all account or specific account)
+
 **Bookmark:** create a bookmark with this URL and click it each time Bondage Club is open:
 
 ```
