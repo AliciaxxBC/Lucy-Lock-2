@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "確定要讓嚴格模式永久生效嗎？只有正式項圈的主人能解除，安全詞也永遠救不了你。請一直載入這個模組：如果你沒開它就跑去玩，幫你上鎖的人會收到警告。"
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "公開",
             "friend": "好友",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "計時結束時移除物品"
         },
         "main": {
-            "show_room_indicator": "在玩家頭上顯示 Divine Padlock 圖示",
+            "show_room_indicator": "在玩家頭上顯示 Abyssal Seal 圖示",
             "subtitle": "設定",
             "overview": "總覽",
             "worn_padlocks": "配戴中的鎖",
@@ -296,12 +296,12 @@
         "relock_nothing": "沒有需要重新上鎖的物品。"
     },
     "bc_status": {
-        "locked_self": "被 Divine Padlock 鎖住了，看看你現在多無助 :3",
-        "locked_other": "有人對 $name 用了 Divine Padlock，現在超無助的",
-        "outfit_locked": "服裝被 Divine Padlock 鎖住了。只有鑰匙持有者有權限。"
+        "locked_self": "被 Abyssal Seal 鎖住了，看看你現在多無助 :3",
+        "locked_other": "有人對 $name 用了 Abyssal Seal，現在超無助的",
+        "outfit_locked": "服裝被 Abyssal Seal 鎖住了。只有鑰匙持有者有權限。"
     },
     "dlock": {
-        "command_description": "(會員號或名字)：給每件可上鎖的物品上 Divine Padlock",
+        "command_description": "(會員號或名字)：給每件可上鎖的物品上 Abyssal Seal",
         "usage": "/dlock (會員號或名字)",
         "not_found": "目標不在房間裡或已離線。",
         "not_allowed": "你沒有權限執行這個指令。",
@@ -356,12 +356,12 @@
         "wearer_locked": "已被你的主人 $name 鎖定。"
     },
     "anti_cheat": {
-        "command_blocked": "想得美，$command 已被 Divine Padlock 封鎖 :3",
+        "command_blocked": "想得美，$command 已被 Abyssal Seal 封鎖 :3",
         "beep_blocked": "想得美，你的 BCX 規則禁止發送私訊 :3",
-        "padlock_keeps": "戴著 Divine Padlock 時不行。"
+        "padlock_keeps": "戴著 Abyssal Seal 時不行。"
     },
     "strict": {
-        "safeword_undone": "想用安全詞逃走？被 Divine Padlock 擋下了，沒那麼快 :3"
+        "safeword_undone": "想用安全詞逃走？被 Abyssal Seal 擋下了，沒那麼快 :3"
     },
     "penalty": {
         "applied": "不准作弊喔，小笨蛋~ 給你的懲罰：+$minutes 分鐘 :3",
@@ -405,7 +405,7 @@
         "command_description": "[會員編號]：從其他房間幫別人換衣服（$name）",
         "reject": {
             "role": "你沒有權限更改對方的外觀。",
-            "outfit": "服裝被 Divine Padlock 鎖住了。去跟鑰匙持有者要權限吧。",
+            "outfit": "服裝被 Abyssal Seal 鎖住了。去跟鑰匙持有者要權限吧。",
             "room": "對方不在房間裡。",
             "rate": "嘗試太多次了，請稍後再試。"
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name 換了 $target 的束縛，快來看看 :3",
         "unlocked_one": "$name 的鎖計時結束了，$name 的 $items 已解鎖",
         "unlocked_many": "$name 的鎖計時結束了，$name 的 $items 已解鎖",
-        "dlock": "$name 給 $target 上了 Divine Padlock（$count）",
+        "dlock": "$name 給 $target 上了 Abyssal Seal（$count）",
         "fell_off_one": "$name 的 $items 上的鎖解開了，掉了下來",
         "fell_off_many": "$name 身上的鎖解開了，幾件物品掉了下來",
         "relocked_one": "$name 的 $items 重新上鎖，又變得無助了 :3",

@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "정말 엄격 모드를 영구로 할래? 정식 칼라를 채운 주인만 해제할 수 있고, 세이프워드로도 절대 풀려날 수 없어. 모드는 항상 켜 둬. 모드 없이 플레이하면 자물쇠를 채운 사람에게 경고가 가."
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "공개",
             "friend": "친구",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "타이머가 끝나면 아이템 제거"
         },
         "main": {
-            "show_room_indicator": "플레이어 위에 Divine Padlock 아이콘 표시",
+            "show_room_indicator": "플레이어 위에 Abyssal Seal 아이콘 표시",
             "subtitle": "설정",
             "overview": "개요",
             "worn_padlocks": "착용 중인 자물쇠",
@@ -296,12 +296,12 @@
         "relock_nothing": "다시 잠글 게 없어."
     },
     "bc_status": {
-        "locked_self": "Divine Padlock으로 잠겨 있어. 이제 꼼짝도 못 하네 :3",
-        "locked_other": "누군가 $name 님에게 Divine Padlock을 채웠어. 이제 꼼짝도 못 해",
-        "outfit_locked": "의상이 Divine Padlock으로 잠겨 있음. 열쇠 보유자만 바꿀 수 있어."
+        "locked_self": "Abyssal Seal으로 잠겨 있어. 이제 꼼짝도 못 하네 :3",
+        "locked_other": "누군가 $name 님에게 Abyssal Seal을 채웠어. 이제 꼼짝도 못 해",
+        "outfit_locked": "의상이 Abyssal Seal으로 잠겨 있음. 열쇠 보유자만 바꿀 수 있어."
     },
     "dlock": {
-        "command_description": "(회원 번호 또는 이름): 잠글 수 있는 모든 아이템에 Divine Padlock 적용",
+        "command_description": "(회원 번호 또는 이름): 잠글 수 있는 모든 아이템에 Abyssal Seal 적용",
         "usage": "/dlock (회원 번호 또는 이름)",
         "not_found": "대상이 방에 없거나 오프라인이야.",
         "not_allowed": "이 명령어를 실행할 권한이 없어.",
@@ -356,12 +356,12 @@
         "wearer_locked": "주인 $name 님이 잠금."
     },
     "anti_cheat": {
-        "command_blocked": "시도는 좋았는데, $command 명령은 Divine Padlock이 막았어 :3",
+        "command_blocked": "시도는 좋았는데, $command 명령은 Abyssal Seal이 막았어 :3",
         "beep_blocked": "좋은 시도지만, BCX 규칙이 비프를 막고 있어 :3",
-        "padlock_keeps": "Divine Padlock을 착용한 동안은 안 돼요."
+        "padlock_keeps": "Abyssal Seal을 착용한 동안은 안 돼요."
     },
     "strict": {
-        "safeword_undone": "세이프워드로 탈출하려 했지? Divine Padlock이 막았어, 그렇게 쉽진 않지 :3"
+        "safeword_undone": "세이프워드로 탈출하려 했지? Abyssal Seal이 막았어, 그렇게 쉽진 않지 :3"
     },
     "penalty": {
         "applied": "치트는 안 돼, 바보야~ 페널티: +$minutes분 :3",
@@ -405,7 +405,7 @@
         "command_description": "[회원 번호]: 다른 방에서 누군가의 옷 갈아입히기 ($name)",
         "reject": {
             "role": "그 사람의 모습을 바꿀 권한이 없어.",
-            "outfit": "Divine Padlock으로 옷차림이 잠겨 있어. 열쇠 보유자에게 허락을 받아.",
+            "outfit": "Abyssal Seal으로 옷차림이 잠겨 있어. 열쇠 보유자에게 허락을 받아.",
             "room": "상대가 방에 없어.",
             "rate": "시도가 너무 많아. 나중에 다시 해 봐."
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name 님이 $target 님의 구속구를 바꿨어요, 구경해 보세요 :3",
         "unlocked_one": "$name 님의 자물쇠 타이머가 끝나서 $name 님의 $items 잠금 해제",
         "unlocked_many": "$name 님의 자물쇠 타이머가 끝나서 $name 님의 $items 잠금 해제",
-        "dlock": "$name 님이 $target 님에게 Divine Padlock을 채움 ($count)",
+        "dlock": "$name 님이 $target 님에게 Abyssal Seal을 채움 ($count)",
         "fell_off_one": "자물쇠가 풀려서 $name 님의 $items 떨어짐",
         "fell_off_many": "자물쇠가 풀려서 $name 님의 아이템 여러 개가 떨어짐",
         "relocked_one": "$name 님의 $items 다시 잠김. 또 꼼짝 못 하네 :3",
