@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "Tem certeza de que quer tornar o modo estrito permanente? Só um dono com coleira definitiva vai poder tirar, e a safeword nunca vai te libertar. Deixe o mod sempre carregado: se jogar sem ele, quem te trancou é avisado."
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "Público",
             "friend": "Amigo",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "Tirar o item quando o timer acabar"
         },
         "main": {
-            "show_room_indicator": "Mostrar o ícone do Divine Padlock acima dos jogadores",
+            "show_room_indicator": "Mostrar o ícone do Abyssal Seal acima dos jogadores",
             "subtitle": "Configurações",
             "overview": "Visão geral",
             "worn_padlocks": "Cadeados em uso",
@@ -296,12 +296,12 @@
         "relock_nothing": "Nada para trancar de novo."
     },
     "bc_status": {
-        "locked_self": "Trancado por um Divine Padlock, olha só, agora você não pode fazer nada :3",
-        "locked_other": "Alguém usou um Divine Padlock em $name, agora não tem mais saída",
-        "outfit_locked": "Roupa trancada por um Divine Padlock. Só os portadores da chave podem mexer nela."
+        "locked_self": "Trancado por um Abyssal Seal, olha só, agora você não pode fazer nada :3",
+        "locked_other": "Alguém usou um Abyssal Seal em $name, agora não tem mais saída",
+        "outfit_locked": "Roupa trancada por um Abyssal Seal. Só os portadores da chave podem mexer nela."
     },
     "dlock": {
-        "command_description": "(número ou nome): Divine Padlock em cada item trancável",
+        "command_description": "(número ou nome): Abyssal Seal em cada item trancável",
         "usage": "/dlock (número ou nome)",
         "not_found": "O alvo não está na sala ou está offline.",
         "not_allowed": "Você não tem permissão pra usar esse comando.",
@@ -356,12 +356,12 @@
         "wearer_locked": "Travado pelo seu dono $name."
     },
     "anti_cheat": {
-        "command_blocked": "Boa tentativa, mas $command está bloqueado pelo Divine Padlock :3",
+        "command_blocked": "Boa tentativa, mas $command está bloqueado pelo Abyssal Seal :3",
         "beep_blocked": "Boa tentativa, mas as tuas regras do BCX bloqueiam os beeps :3",
-        "padlock_keeps": "Não enquanto você usar um Divine Padlock."
+        "padlock_keeps": "Não enquanto você usar um Abyssal Seal."
     },
     "strict": {
-        "safeword_undone": "Sua tentativa de escapar com a safeword foi bloqueada pelo Divine Padlock, não tão rápido :3"
+        "safeword_undone": "Sua tentativa de escapar com a safeword foi bloqueada pelo Abyssal Seal, não tão rápido :3"
     },
     "penalty": {
         "applied": "Nada de trapaça, bobinho~ Penalidade pra você: +$minutes min :3",
@@ -405,7 +405,7 @@
         "command_description": "[número de membro]: trocar a roupa de alguém em outra sala ($name)",
         "reject": {
             "role": "Você não tem permissão pra mudar o visual dessa pessoa.",
-            "outfit": "Roupa travada por um Divine Padlock. Peça permissão aos portadores da chave.",
+            "outfit": "Roupa travada por um Abyssal Seal. Peça permissão aos portadores da chave.",
             "room": "Não está em nenhuma sala.",
             "rate": "Tentativas demais. Tente de novo mais tarde."
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name muda as amarras de $target, vem ver :3",
         "unlocked_one": "O timer do cadeado de $name acabou, então $items de $name está destrancado",
         "unlocked_many": "O timer do cadeado de $name acabou, então $items de $name estão destrancados",
-        "dlock": "$name põe Divine Padlocks em $target ($count)",
+        "dlock": "$name põe Abyssal Seals em $target ($count)",
         "fell_off_one": "$items de $name cai, já que o cadeado foi destrancado",
         "fell_off_many": "Vários itens de $name caem, já que os cadeados foram destrancados",
         "relocked_one": "$items de $name está trancado de novo, sem saída outra vez :3",

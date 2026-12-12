@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "Точно сделать строгий режим постоянным? Снять это сможет только владелец с полным ошейником, и стоп-слово никогда тебя не освободит. Держи мод всегда загруженным: если играешь без него, тот, кто тебя запер, получит предупреждение."
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "Все",
             "friend": "Друзья",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "Снять предмет, когда таймер закончится"
         },
         "main": {
-            "show_room_indicator": "Показывать значок Divine Padlock над игроками",
+            "show_room_indicator": "Показывать значок Abyssal Seal над игроками",
             "subtitle": "Настройки",
             "overview": "Обзор",
             "worn_padlocks": "Замки на тебе",
@@ -296,12 +296,12 @@
         "relock_nothing": "Нечего запирать."
     },
     "bc_status": {
-        "locked_self": "Заперто на Divine Padlock, и ты ничего не можешь с этим поделать :3",
-        "locked_other": "Кто-то повесил Divine Padlock на $name, теперь без шансов",
-        "outfit_locked": "Наряд заперт Divine Padlock. Доступ к нему только у держателей ключа."
+        "locked_self": "Заперто на Abyssal Seal, и ты ничего не можешь с этим поделать :3",
+        "locked_other": "Кто-то повесил Abyssal Seal на $name, теперь без шансов",
+        "outfit_locked": "Наряд заперт Abyssal Seal. Доступ к нему только у держателей ключа."
     },
     "dlock": {
-        "command_description": "(номер или имя): Divine Padlock на каждый предмет, который можно запереть",
+        "command_description": "(номер или имя): Abyssal Seal на каждый предмет, который можно запереть",
         "usage": "/dlock (номер или имя)",
         "not_found": "Игрока нет в комнате или он не в сети.",
         "not_allowed": "У тебя нет прав на эту команду.",
@@ -356,12 +356,12 @@
         "wearer_locked": "Заблокировано твоим владельцем $name."
     },
     "anti_cheat": {
-        "command_blocked": "Хорошая попытка, но Divine Padlock блокирует $command :3",
+        "command_blocked": "Хорошая попытка, но Abyssal Seal блокирует $command :3",
         "beep_blocked": "Хорошая попытка, но твои правила BCX блокируют бипы :3",
-        "padlock_keeps": "Нельзя, пока на тебе Divine Padlock."
+        "padlock_keeps": "Нельзя, пока на тебе Abyssal Seal."
     },
     "strict": {
-        "safeword_undone": "Divine Padlock блокирует твою попытку сбежать через стоп-слово. Не так быстро :3"
+        "safeword_undone": "Abyssal Seal блокирует твою попытку сбежать через стоп-слово. Не так быстро :3"
     },
     "penalty": {
         "applied": "Не жульничай, глупышка~ Штраф тебе: +$minutes мин :3",
@@ -405,7 +405,7 @@
         "command_description": "[номер участника]: переодеть кого-то из другой комнаты ($name)",
         "reject": {
             "role": "Тебе нельзя менять облик этого игрока.",
-            "outfit": "Наряд заперт Divine Padlock. Попроси разрешения у держателей ключа.",
+            "outfit": "Наряд заперт Abyssal Seal. Попроси разрешения у держателей ключа.",
             "room": "Этот игрок не в комнате.",
             "rate": "Слишком много попыток. Попробуй позже."
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name меняет путы $target, гляньте :3",
         "unlocked_one": "Таймер на замке $name истёк, $items ($name) разблокирован",
         "unlocked_many": "Таймер на замке $name истёк, $items ($name) разблокированы",
-        "dlock": "$name вешает Divine Padlock на $target ($count)",
+        "dlock": "$name вешает Abyssal Seal на $target ($count)",
         "fell_off_one": "Замок открыт, и $items ($name) спадает",
         "fell_off_many": "Замки открыты, и несколько предметов ($name) спадают",
         "relocked_one": "$items ($name) снова заблокирован, и снова без шансов :3",

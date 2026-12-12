@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "Willst du den strengen Modus wirklich dauerhaft machen? Nur ein Besitzer mit festem Halsband kann ihn aufheben, und das Safeword befreit dich nie. Lass die Mod immer geladen: Spielst du ohne sie, wird gewarnt, wer dich eingeschlossen hat."
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "Öffentlich",
             "friend": "Freund",
@@ -296,12 +296,12 @@
         "relock_nothing": "Nichts neu zu sperren."
     },
     "bc_status": {
-        "locked_self": "Mit einem Divine Padlock verschlossen, schau nur, wie hilflos du jetzt bist :3",
-        "locked_other": "Jemand hat $name ein Divine Padlock verpasst, jetzt völlig hilflos",
-        "outfit_locked": "Outfit durch ein Divine Padlock gesperrt. Nur die Schlüsselhalter haben Zugriff darauf."
+        "locked_self": "Mit einem Abyssal Seal verschlossen, schau nur, wie hilflos du jetzt bist :3",
+        "locked_other": "Jemand hat $name ein Abyssal Seal verpasst, jetzt völlig hilflos",
+        "outfit_locked": "Outfit durch ein Abyssal Seal gesperrt. Nur die Schlüsselhalter haben Zugriff darauf."
     },
     "dlock": {
-        "command_description": "(Mitgliedsnummer oder Name): Divine Padlock an jedem abschließbaren Gegenstand anbringen",
+        "command_description": "(Mitgliedsnummer oder Name): Abyssal Seal an jedem abschließbaren Gegenstand anbringen",
         "usage": "/dlock (Mitgliedsnummer oder Name)",
         "not_found": "Ziel ist nicht im Raum oder offline.",
         "not_allowed": "Du hast keine Berechtigung für diesen Befehl.",
@@ -356,12 +356,12 @@
         "wearer_locked": "Gesperrt von deinem Besitzer $name."
     },
     "anti_cheat": {
-        "command_blocked": "Netter Versuch, aber $command wird von Divine Padlock blockiert :3",
+        "command_blocked": "Netter Versuch, aber $command wird von Abyssal Seal blockiert :3",
         "beep_blocked": "Netter Versuch, aber deine BCX-Regeln blockieren Beeps :3",
-        "padlock_keeps": "Nicht, solange du ein Divine Padlock trägst."
+        "padlock_keeps": "Nicht, solange du ein Abyssal Seal trägst."
     },
     "strict": {
-        "safeword_undone": "Dein Fluchtversuch per Safeword wurde von Divine Padlock blockiert, nicht so schnell :3"
+        "safeword_undone": "Dein Fluchtversuch per Safeword wurde von Abyssal Seal blockiert, nicht so schnell :3"
     },
     "penalty": {
         "applied": "Nicht schummeln, Dummerchen~ Strafe für dich: +$minutes Min. :3",
@@ -405,7 +405,7 @@
         "command_description": "[Mitgliedsnummer]: jemanden aus einem anderen Raum umziehen ($name)",
         "reject": {
             "role": "Du darfst das Aussehen dieser Person nicht ändern.",
-            "outfit": "Outfit von einem Divine Padlock gesperrt. Frag die Schlüsselhalter um Erlaubnis.",
+            "outfit": "Outfit von einem Abyssal Seal gesperrt. Frag die Schlüsselhalter um Erlaubnis.",
             "room": "Nicht in einem Raum.",
             "rate": "Zu viele Versuche. Versuch es später nochmal."
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name ändert die Fesseln von $target, schaut mal :3",
         "unlocked_one": "Der Timer am Schloss von $name ist abgelaufen, also ist $items von $name entsperrt",
         "unlocked_many": "Der Timer am Schloss von $name ist abgelaufen, also sind $items von $name entsperrt",
-        "dlock": "$name legt Divine Padlocks an $target an ($count)",
+        "dlock": "$name legt Abyssal Seals an $target an ($count)",
         "fell_off_one": "$items von $name fällt ab, weil das Schloss daran entsperrt wurde",
         "fell_off_many": "Mehrere Gegenstände von $name fallen ab, weil ihre Schlösser entsperrt wurden",
         "relocked_one": "$items von $name ist wieder gesperrt, wieder völlig hilflos :3",

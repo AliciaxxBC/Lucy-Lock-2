@@ -31,7 +31,7 @@ async function initialize(): Promise<void> {
     runStep(registerCommandHelp);
 
     const padlock = await loadPadlockFeature().catch((error) => {
-        logger.error("Failed to load the Divine Padlock:", error);
+        logger.error("Failed to load Abyssal Seal:", error);
         return false;
     });
     if (ok && padlock) {

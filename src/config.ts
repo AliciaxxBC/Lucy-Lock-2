@@ -2,7 +2,7 @@
 
 declare const __MOD_VERSION__: string | undefined;
 
-export const MOD_NAME = "Divine Padlock";
+export const MOD_NAME = "Abyssal Seal";
 
 /** Storage key, packet channel and SDK name. Changing it breaks compatibility with older clients. */
 export const MOD_KEY = "ULTIMATE_PADLOCK";
@@ -11,7 +11,7 @@ export const MOD_KEY = "ULTIMATE_PADLOCK";
 export const MOD_VERSION: string = typeof __MOD_VERSION__ === "string" ? __MOD_VERSION__ : "0.0.0-dev";
 
 /** `null` hides the issues/source buttons. */
-export const MOD_REPOSITORY_URL: string | null = "https://github.com/Stro0dle/divine-padlock";
+export const MOD_REPOSITORY_URL: string | null = "https://github.com/AliciaxxBC/Lucy-Lock-2";
 
 /** GoatCounter endpoint counting players and logins (version only, nothing personal). `null` turns it off. Its "Sessions" setting must be off so that every ping counts. */
 export const TELEMETRY_URL: string | null = "https://divine-padlock.goatcounter.com/count";

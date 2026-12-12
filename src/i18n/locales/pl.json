@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "Na pewno chcesz, żeby tryb surowy był na stałe? Tylko właściciel z pełną obrożą może to zdjąć, a safeword nigdy cię nie uwolni. Miej moda zawsze włączonego: jeśli zagrasz bez niego, osoba, która założyła ci kłódkę, dostanie ostrzeżenie."
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "Publiczny",
             "friend": "Znajomy",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "Zdejmij przedmiot, gdy timer się skończy"
         },
         "main": {
-            "show_room_indicator": "Pokazuj ikonę Divine Padlock nad graczami",
+            "show_room_indicator": "Pokazuj ikonę Abyssal Seal nad graczami",
             "subtitle": "Ustawienia",
             "overview": "Przegląd",
             "worn_padlocks": "Noszone kłódki",
@@ -296,12 +296,12 @@
         "relock_nothing": "Nie ma czego blokować."
     },
     "bc_status": {
-        "locked_self": "Zamknięte na Divine Padlock, zobacz, teraz nic nie możesz zrobić :3",
-        "locked_other": "Ktoś użył Divine Padlock na $name, teraz nie ma już wyjścia",
-        "outfit_locked": "Strój zablokowany przez Divine Padlock. Tylko posiadacze klucza mają do niego prawo."
+        "locked_self": "Zamknięte na Abyssal Seal, zobacz, teraz nic nie możesz zrobić :3",
+        "locked_other": "Ktoś użył Abyssal Seal na $name, teraz nie ma już wyjścia",
+        "outfit_locked": "Strój zablokowany przez Abyssal Seal. Tylko posiadacze klucza mają do niego prawo."
     },
     "dlock": {
-        "command_description": "(numer lub imię): Divine Padlock na każdym przedmiocie, który da się zamknąć",
+        "command_description": "(numer lub imię): Abyssal Seal na każdym przedmiocie, który da się zamknąć",
         "usage": "/dlock (numer lub imię)",
         "not_found": "Celu nie ma w pokoju albo jest offline.",
         "not_allowed": "Nie masz uprawnień do tej komendy.",
@@ -356,12 +356,12 @@
         "wearer_locked": "Zablokowane przez twojego właściciela $name."
     },
     "anti_cheat": {
-        "command_blocked": "Niezła próba, ale $command jest zablokowana przez Divine Padlock :3",
+        "command_blocked": "Niezła próba, ale $command jest zablokowana przez Abyssal Seal :3",
         "beep_blocked": "Niezła próba, ale twoje zasady BCX blokują beepy :3",
-        "padlock_keeps": "Nie, dopóki nosisz Divine Padlock."
+        "padlock_keeps": "Nie, dopóki nosisz Abyssal Seal."
     },
     "strict": {
-        "safeword_undone": "Divine Padlock blokuje twoją próbę ucieczki safewordem, nie tak szybko :3"
+        "safeword_undone": "Abyssal Seal blokuje twoją próbę ucieczki safewordem, nie tak szybko :3"
     },
     "penalty": {
         "applied": "Bez oszukiwania, głuptasie~ Kara dla ciebie: +$minutes min :3",
@@ -405,7 +405,7 @@
         "command_description": "[numer członkowski]: przebierz kogoś z innego pokoju ($name)",
         "reject": {
             "role": "Nie masz uprawnień, żeby zmieniać wygląd tej osoby.",
-            "outfit": "Strój zablokowany przez Divine Padlock. Poproś posiadaczy klucza o zgodę.",
+            "outfit": "Strój zablokowany przez Abyssal Seal. Poproś posiadaczy klucza o zgodę.",
             "room": "Nie jest w żadnym pokoju.",
             "rate": "Za dużo prób. Spróbuj później."
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name zmienia więzy $target, zobaczcie :3",
         "unlocked_one": "Timer kłódki $name się skończył, więc $items ($name) jest odblokowany",
         "unlocked_many": "Timer kłódki $name się skończył, więc $items ($name) są odblokowane",
-        "dlock": "$name zakłada Divine Padlocki na $target ($count)",
+        "dlock": "$name zakłada Abyssal Seali na $target ($count)",
         "fell_off_one": "$items ($name) spada, bo kłódka została otwarta",
         "fell_off_many": "Kilka przedmiotów ($name) spada, bo kłódki zostały otwarte",
         "relocked_one": "$items ($name) znów jest zablokowany, znowu bez wyjścia :3",
