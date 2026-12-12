@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "Vuoi davvero rendere permanente la modalità rigida? Solo un proprietario con collare definitivo potrà toglierla, e la safeword non ti libererà mai. Tieni la mod sempre caricata: se giochi senza, chi ti ha messo il lucchetto viene avvisato."
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "Pubblico",
             "friend": "Amico",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "Togli l'oggetto quando il timer finisce"
         },
         "main": {
-            "show_room_indicator": "Mostra l'icona del Divine Padlock sopra i giocatori",
+            "show_room_indicator": "Mostra l'icona del Abyssal Seal sopra i giocatori",
             "subtitle": "Impostazioni",
             "overview": "Panoramica",
             "worn_padlocks": "Lucchetti indossati",
@@ -296,12 +296,12 @@
         "relock_nothing": "Niente da ribloccare."
     },
     "bc_status": {
-        "locked_self": "Chiuso da un Divine Padlock, guarda quanto sei inerme ora :3",
-        "locked_other": "Qualcuno ha usato un Divine Padlock su $name, ora è del tutto inerme",
-        "outfit_locked": "Outfit bloccato da un Divine Padlock. Solo i keyholder possono toccarlo."
+        "locked_self": "Chiuso da un Abyssal Seal, guarda quanto sei inerme ora :3",
+        "locked_other": "Qualcuno ha usato un Abyssal Seal su $name, ora è del tutto inerme",
+        "outfit_locked": "Outfit bloccato da un Abyssal Seal. Solo i keyholder possono toccarlo."
     },
     "dlock": {
-        "command_description": "(numero o nome): metti un Divine Padlock su ogni oggetto bloccabile",
+        "command_description": "(numero o nome): metti un Abyssal Seal su ogni oggetto bloccabile",
         "usage": "/dlock (numero o nome)",
         "not_found": "Il bersaglio non è nella stanza o è offline.",
         "not_allowed": "Non hai il permesso di usare questo comando.",
@@ -356,12 +356,12 @@
         "wearer_locked": "Bloccato dal tuo proprietario $name."
     },
     "anti_cheat": {
-        "command_blocked": "Bel tentativo, ma $command è bloccato da Divine Padlock :3",
+        "command_blocked": "Bel tentativo, ma $command è bloccato da Abyssal Seal :3",
         "beep_blocked": "Bel tentativo, ma le tue regole BCX bloccano i beep :3",
-        "padlock_keeps": "Non finché indossi un Divine Padlock."
+        "padlock_keeps": "Non finché indossi un Abyssal Seal."
     },
     "strict": {
-        "safeword_undone": "Il tuo tentativo di scappare con la safeword è bloccato da Divine Padlock, non così in fretta :3"
+        "safeword_undone": "Il tuo tentativo di scappare con la safeword è bloccato da Abyssal Seal, non così in fretta :3"
     },
     "penalty": {
         "applied": "Niente cheat, sciocchino~ Penalità per te: +$minutes min :3",
@@ -405,7 +405,7 @@
         "command_description": "[numero membro]: cambia i vestiti a qualcuno da un'altra stanza ($name)",
         "reject": {
             "role": "Non sei autorizzato a cambiare il suo aspetto.",
-            "outfit": "Outfit bloccato da un Divine Padlock. Chiedi il permesso ai keyholder.",
+            "outfit": "Outfit bloccato da un Abyssal Seal. Chiedi il permesso ai keyholder.",
             "room": "Non è in una stanza.",
             "rate": "Troppi tentativi. Riprova più tardi."
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name cambia le costrizioni di $target, date un'occhiata :3",
         "unlocked_one": "Il timer del lucchetto di $name è scaduto, quindi $items di $name è sbloccato",
         "unlocked_many": "Il timer del lucchetto di $name è scaduto, quindi $items di $name sono sbloccati",
-        "dlock": "$name mette dei Divine Padlock a $target ($count)",
+        "dlock": "$name mette dei Abyssal Seal a $target ($count)",
         "fell_off_one": "$items di $name cade perché il suo lucchetto è stato sbloccato",
         "fell_off_many": "Diversi oggetti di $name cadono perché i loro lucchetti sono stati sbloccati",
         "relocked_one": "$items di $name è di nuovo bloccato, di nuovo senza scampo :3",

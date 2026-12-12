@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "Tu veux vraiment rendre le mode strict permanent ? Seul un propriétaire en collier définitif pourra le retirer, et le safeword ne te libérera jamais. Garde toujours le mod chargé : si tu joues sans, la personne qui t'a mis tes cadenas est prévenue."
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "Public",
             "friend": "Ami",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "Retirer l'objet à la fin du minuteur"
         },
         "main": {
-            "show_room_indicator": "Afficher l'icône Divine Padlock au-dessus des joueurs",
+            "show_room_indicator": "Afficher l'icône Abyssal Seal au-dessus des joueurs",
             "subtitle": "Réglages",
             "overview": "Aperçu",
             "worn_padlocks": "Cadenas portés",
@@ -296,12 +296,12 @@
         "relock_nothing": "Rien à reverrouiller."
     },
     "bc_status": {
-        "locked_self": "Verrouillé par un Divine Padlock, regarde-toi, sans défense maintenant :3",
-        "locked_other": "Quelqu'un a mis un Divine Padlock sur $name, plus aucune défense maintenant",
-        "outfit_locked": "Tenue verrouillée par un Divine Padlock. Seuls les détenteurs de clé y ont droit."
+        "locked_self": "Verrouillé par un Abyssal Seal, regarde-toi, sans défense maintenant :3",
+        "locked_other": "Quelqu'un a mis un Abyssal Seal sur $name, plus aucune défense maintenant",
+        "outfit_locked": "Tenue verrouillée par un Abyssal Seal. Seuls les détenteurs de clé y ont droit."
     },
     "dlock": {
-        "command_description": "(numéro ou nom) : met un Divine Padlock sur chaque objet verrouillable",
+        "command_description": "(numéro ou nom) : met un Abyssal Seal sur chaque objet verrouillable",
         "usage": "/dlock (numéro ou nom)",
         "not_found": "La cible n'est pas dans la salle ou est hors ligne.",
         "not_allowed": "Tu n'as pas la permission d'utiliser cette commande.",
@@ -356,12 +356,12 @@
         "wearer_locked": "Verrouillé par ton propriétaire $name."
     },
     "anti_cheat": {
-        "command_blocked": "Bien essayé, mais $command est bloqué par Divine Padlock :3",
+        "command_blocked": "Bien essayé, mais $command est bloqué par Abyssal Seal :3",
         "beep_blocked": "Bien essayé, mais tes règles BCX bloquent les beeps :3",
-        "padlock_keeps": "Pas tant que tu portes un Divine Padlock."
+        "padlock_keeps": "Pas tant que tu portes un Abyssal Seal."
     },
     "strict": {
-        "safeword_undone": "Ta tentative de t'échapper avec le safeword est bloquée par Divine Padlock, pas si vite :3"
+        "safeword_undone": "Ta tentative de t'échapper avec le safeword est bloquée par Abyssal Seal, pas si vite :3"
     },
     "penalty": {
         "applied": "Pas de triche, idiot~ Pénalité pour toi : +$minutes min :3",
@@ -405,7 +405,7 @@
         "command_description": "[numéro de membre] : changer les vêtements de quelqu'un depuis un autre salon ($name)",
         "reject": {
             "role": "Tu n'as pas le droit de changer sa tenue.",
-            "outfit": "Tenue verrouillée par un Divine Padlock. Demande la permission aux détenteurs de clé.",
+            "outfit": "Tenue verrouillée par un Abyssal Seal. Demande la permission aux détenteurs de clé.",
             "room": "Cette personne n'est pas dans un salon.",
             "rate": "Trop de tentatives. Réessaie plus tard."
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name change les attaches de $target, venez voir :3",
         "unlocked_one": "Le minuteur du cadenas de $name est fini, $items de $name est déverrouillé",
         "unlocked_many": "Le minuteur du cadenas de $name est fini, $items de $name sont déverrouillés",
-        "dlock": "$name met des Divine Padlocks sur $target ($count)",
+        "dlock": "$name met des Abyssal Seals sur $target ($count)",
         "fell_off_one": "$items de $name tombe, son cadenas vient de s'ouvrir",
         "fell_off_many": "Plusieurs objets de $name tombent, leurs cadenas viennent de s'ouvrir",
         "relocked_one": "$items de $name est de nouveau verrouillé, plus aucune défense :3",

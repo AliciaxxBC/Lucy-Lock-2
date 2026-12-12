@@ -17,7 +17,7 @@
         "confirm_strict_permanent": "厳格モードを永久にする？解除できるのは正式な首輪のオーナーだけで、セーフワードでも二度と解放されない。MODは常に読み込んでおいてね。MODなしで遊ぶと、南京錠をかけた人に警告が届くよ。"
     },
     "common": {
-        "padlock": "Divine Padlock",
+        "padlock": "Abyssal Seal",
         "minimum_roles": {
             "public": "誰でも",
             "friend": "フレンド",
@@ -256,7 +256,7 @@
             "remove_on_timer_label": "タイマー終了時にアイテムを外す"
         },
         "main": {
-            "show_room_indicator": "プレイヤーの頭上に Divine Padlock のアイコンを表示",
+            "show_room_indicator": "プレイヤーの頭上に Abyssal Seal のアイコンを表示",
             "subtitle": "設定",
             "overview": "概要",
             "worn_padlocks": "着けている南京錠",
@@ -296,12 +296,12 @@
         "relock_nothing": "再ロックするものはありません。"
     },
     "bc_status": {
-        "locked_self": "Divine Padlock でロック中。もう手も足も出ないね :3",
-        "locked_other": "誰かが $name に Divine Padlock をかけた。もう手も足も出ないね",
-        "outfit_locked": "服装が Divine Padlock でロックされている。変えられるのは鍵の持ち主だけ。"
+        "locked_self": "Abyssal Seal でロック中。もう手も足も出ないね :3",
+        "locked_other": "誰かが $name に Abyssal Seal をかけた。もう手も足も出ないね",
+        "outfit_locked": "服装が Abyssal Seal でロックされている。変えられるのは鍵の持ち主だけ。"
     },
     "dlock": {
-        "command_description": "(会員番号か名前)：ロックできるアイテムすべてに Divine Padlock をかける",
+        "command_description": "(会員番号か名前)：ロックできるアイテムすべてに Abyssal Seal をかける",
         "usage": "/dlock (会員番号か名前)",
         "not_found": "相手が部屋にいないか、オフライン。",
         "not_allowed": "このコマンドを実行する権限がない。",
@@ -356,12 +356,12 @@
         "wearer_locked": "オーナーの $name がロック中。"
     },
     "anti_cheat": {
-        "command_blocked": "残念でした、$command は Divine Padlock がブロック中だよ :3",
+        "command_blocked": "残念でした、$command は Abyssal Seal がブロック中だよ :3",
         "beep_blocked": "残念、BCX のルールでビープは送れないよ :3",
-        "padlock_keeps": "Divine Padlock をつけている間はできません。"
+        "padlock_keeps": "Abyssal Seal をつけている間はできません。"
     },
     "strict": {
-        "safeword_undone": "セーフワードで逃げようとした？Divine Padlock がブロックしたよ、そう簡単にはいかないからね :3"
+        "safeword_undone": "セーフワードで逃げようとした？Abyssal Seal がブロックしたよ、そう簡単にはいかないからね :3"
     },
     "penalty": {
         "applied": "チートはダメだよ、おばかさん~ ペナルティ：+$minutes分 :3",
@@ -405,7 +405,7 @@
         "command_description": "[メンバー番号]：別の部屋から誰かを着替えさせる（$name）",
         "reject": {
             "role": "その人の見た目を変える許可がない。",
-            "outfit": "服装は Divine Padlock でロックされてる。鍵の持ち主に許可をもらってね。",
+            "outfit": "服装は Abyssal Seal でロックされてる。鍵の持ち主に許可をもらってね。",
             "room": "相手が部屋にいない。",
             "rate": "試しすぎ。あとでまた試してね。"
         }
@@ -419,7 +419,7 @@
         "restraint_changes": "$name が $target の拘束を変えたよ、見てみて :3",
         "unlocked_one": "$name の錠のタイマーが切れて、$name の $items のロックが外れた",
         "unlocked_many": "$name の錠のタイマーが切れて、$name の $items のロックが外れた",
-        "dlock": "$name が $target に Divine Padlock をかけた（$count）",
+        "dlock": "$name が $target に Abyssal Seal をかけた（$count）",
         "fell_off_one": "錠が解除されて、$name の $items が外れた",
         "fell_off_many": "錠が解除されて、$name のアイテムがいくつか外れた",
         "relocked_one": "$name の $items が再びロックされた。また手も足も出ないね :3",
