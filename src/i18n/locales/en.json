@@ -334,7 +334,7 @@
         "pending": "Waiting for $name to respond.",
         "no_answer": "No answer from $name.",
         "refused": "$name refused your request.",
-        "done_on": "Both side has accepted. $name now cannot change owner.",
+        "done_on": "Blocking owner change is ON",
         "done_off": "Lifted.",
         "blocked_break": "You agreed with your owner: you can't change owner.",
         "blocked_release": "You agreed with them: you can't release them."
