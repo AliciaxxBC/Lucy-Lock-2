@@ -296,12 +296,12 @@
         "relock_nothing": "Nothing to re-lock."
     },
     "bc_status": {
-        "locked_self": "It's locked by a Abyssal Seal, look how helpless you're now :3",
-        "locked_other": "Someone used a Abyssal Seal on $name, they're so helpless now",
-        "outfit_locked": "Outfit locked by a Abyssal Seal. Only the keyholders have privilege to it."
+        "locked_self": "It's locked by the Abyssal Seal, look how helpless you are now :3",
+        "locked_other": "Someone used the Abyssal Seal on $name, they're so helpless now",
+        "outfit_locked": "Outfit locked by the Abyssal Seal. Only the keyholders have access to it."
     },
     "dlock": {
-        "command_description": "(member number or name): Apply Abyssal Seal on every lockable item",
+        "command_description": "(member number or name): Apply the Abyssal Seal to every lockable item",
         "usage": "/dlock (member number or name)",
         "not_found": "Target is not in the room or offline.",
         "not_allowed": "You don't have permission to execute the command.",
@@ -356,12 +356,12 @@
         "wearer_locked": "Locked by your owner $name."
     },
     "anti_cheat": {
-        "command_blocked": "Nice try, but $command is blocked by Abyssal Seal :3",
+        "command_blocked": "Nice try, but the Abyssal Seal blocks $command :3",
         "beep_blocked": "Nice try, but your BCX rules block beeps :3",
-        "padlock_keeps": "Not while you wear a Abyssal Seal."
+        "padlock_keeps": "Not while you're wearing the Abyssal Seal."
     },
     "strict": {
-        "safeword_undone": "Your attempt to use safeword to escape is blocked by Abyssal Seal, not so fast :3"
+        "safeword_undone": "Your attempt to use the safeword to escape is blocked by the Abyssal Seal. Not so fast :3"
     },
     "penalty": {
         "applied": "No cheating silly~ Penalty for you: +$minutes min :3",
@@ -405,7 +405,7 @@
         "command_description": "[member number]: change someone clothes from another room ($name)",
         "reject": {
             "role": "You aren't allowed to change their look.",
-            "outfit": "Outfit locked by a Abyssal Seal. Ask keyholders for permission.",
+            "outfit": "Outfit locked by the Abyssal Seal. Ask the keyholders for permission.",
             "room": "They aren't in a room.",
             "rate": "Too many attempts. Try again later."
         }
