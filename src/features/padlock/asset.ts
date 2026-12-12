@@ -37,7 +37,7 @@ function applyPadlockDescription(): void {
     try {
         if (asset) asset.Description = t("common.padlock");
     } catch (error) {
-        logger.warn("Divine Padlock name not set on the asset:", error);
+        logger.warn("Abyssal Seal name not set on the asset:", error);
     }
 }
 
@@ -45,7 +45,7 @@ export async function registerPadlockAsset(): Promise<boolean> {
     await waitFor(assetSystemReady, { timeoutMs: BOOT_TIMEOUT_MS });
     const group = AssetGroupGet("Female3DCG", "ItemMisc");
     if (!assetSystemReady() || !group) {
-        logger.error("Divine Padlock not registered: the ItemMisc asset group never became ready");
+        logger.error("Abyssal Seal not registered: the ItemMisc asset group never became ready");
         return false;
     }
     if (!AssetGet("Female3DCG", "ItemMisc", PADLOCK_ASSET_NAME)) {
