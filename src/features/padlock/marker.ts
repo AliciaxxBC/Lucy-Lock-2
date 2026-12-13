@@ -7,6 +7,11 @@ export function isMarked(item: Item | null | undefined): boolean {
     return property?.AbyssalSeal === true && property.UltimatePadlock !== true;
 }
 
+/** A BC base-lock type is not addon identity: only our exclusive item marker counts. */
+export function isAbyssalSealLock(item: Item | null | undefined, _target?: Character | null): boolean {
+    return !!item && isMarked(item) && hasBaseLock(item);
+}
+
 /** Detect a foreign marker or a base lock without our explicit item marker. */
 export function isForeignLockProperties(property: unknown): boolean {
     if (typeof property !== "object" || property === null) return false;
