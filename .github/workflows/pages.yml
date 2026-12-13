@@ -1,3 +1,4 @@
+# First standalone userscript release build; workflow can also be started manually.
 name: Build and deploy
 
 on:
