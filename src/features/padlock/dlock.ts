@@ -1,4 +1,4 @@
-/** /dlock: Abyssal Seal on every free lockable item. */
+/** /abyssal: Abyssal Seal on every free lockable item. */
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
