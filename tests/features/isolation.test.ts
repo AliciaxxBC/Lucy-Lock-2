@@ -20,11 +20,11 @@ describe("Abyssal Seal identity isolation", () => {
         expect(isMarked(divineItem)).toBe(false);
         mark(abyssalItem);
         expect(isMarked(abyssalItem)).toBe(true);
-        expect(abyssalItem.Property?.AbyssalSeal).toBe(true);
-        expect(abyssalItem.Property?.UltimatePadlock).toBeUndefined();
+        expect((abyssalItem.Property as unknown as Record<string, unknown>)?.AbyssalSeal).toBe(true);
+        expect((abyssalItem.Property as unknown as Record<string, unknown>)?.UltimatePadlock).toBeUndefined();
 
         unmark(abyssalItem);
         expect(isMarked(abyssalItem)).toBe(false);
-        expect(divineItem.Property?.UltimatePadlock).toBe(true);
+        expect((divineItem.Property as unknown as Record<string, unknown>)?.UltimatePadlock).toBe(true);
     });
 });
