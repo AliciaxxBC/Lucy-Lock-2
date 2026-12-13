@@ -7,14 +7,14 @@ export function isMarked(item: Item | null | undefined): boolean {
 
 export function mark(item: Item): void {
     item.Property ??= {};
-    item.Property.UltimatePadlock = true;
+    item.Property.AbyssalSeal = true;
 }
 
 export function unmark(item: Item | null | undefined): void {
-    if (item?.Property) delete item.Property.UltimatePadlock;
+    if (item?.Property) delete item.Property.AbyssalSeal;
 }
 
-/** Base locks Divine Padlock disguises itself as. */
+/** Base locks Abyssal Seal disguises itself as. */
 export function hasBaseLock(item: Item | null | undefined): boolean {
     return isBaseLock(item?.Property?.LockedBy);
 }
