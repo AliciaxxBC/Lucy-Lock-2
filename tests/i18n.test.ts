@@ -78,6 +78,6 @@ describe("translations", () => {
         delete (partial.settings.padlock_editor as Partial<typeof partial.settings.padlock_editor>).prevent_cheat_buttons;
         const t = createTranslator({ en: en as Dictionary, ru: partial as Dictionary }, "en", () => "ru");
         expect(t("settings.padlock_editor.prevent_cheat_buttons")).toBe("Block cheat buttons");
-        expect(t("common.padlock")).toBe("Divine Padlock");
+        expect(t("common.padlock")).toBe("Abyssal Seal");
     });
 });
