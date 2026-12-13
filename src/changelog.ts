@@ -18,7 +18,9 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             "Divine Padlock markers take precedence; remote sync, pending locks, timers, watchdogs and protections leave foreign locks untouched.",
             "Shared game methods use ModSDK hooks, and remote undo compares addon markers and lock owners.",
             "The interface and existing features are unchanged.",
-            "The shared ShowUngarbledMessages preference composes with Divine Padlock and WCE updates instead of replacing their callbacks."
+            "The shared ShowUngarbledMessages preference composes with Divine Padlock and WCE updates instead of replacing their callbacks.",
+            "Foreign or mixed lock markers in saved item snapshots are discarded before restore, timer and watchdog actions.",
+            "Abyssal-owned unlock, inspect and icon decisions take priority on the explicit Abyssal marker; other items pass through."
         ]
     },
     {
