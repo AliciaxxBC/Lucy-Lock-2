@@ -235,7 +235,7 @@ export class MainScreen extends Screen {
     private collarLockSection(page: HTMLElement): void {
         const padlock = modStorage.padlock;
         const owner = Player.IsOwned() === "online" && Player.IsFullyOwned() ? Player.Ownership?.MemberNumber : undefined;
-        const ownerHere = () => owner !== undefined && !!findCharacter(owner)?.UltimatePadlock;
+        const ownerHere = () => owner !== undefined && !!findCharacter(owner)?.AbyssalSeal;
         const locked = playerCollarLocked();
         const lockedTo = padlock.collarLockedTo;
         const name = findCharacter(lockedTo) || !padlock.collarLockedToName ? memberLabel(lockedTo) : `${padlock.collarLockedToName} (${lockedTo})`;
