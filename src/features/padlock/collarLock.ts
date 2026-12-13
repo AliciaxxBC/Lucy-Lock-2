@@ -10,8 +10,8 @@ import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { logPadlockEvent } from "./eventLog";
 import { playerCheatsBlocked } from "./registry";
 
-const REQUEST = "collarLock";
-const ANSWER_PACKET = "collarLockAnswer";
+const REQUEST = "abyssalSeal.collarLock";
+const ANSWER_PACKET = "abyssalSeal.collarLockAnswer";
 /** The popup closes earlier, so a late accept never lands after the proposer gave up. */
 const ANSWER_MS = 90_000;
 const POPUP_MS = ANSWER_MS - 10_000;
