@@ -24,7 +24,7 @@ export interface RemoteChange {
 let pending: RemoteChange | null = null;
 
 const groupOf = (item: Item) => item.Asset.Group.Name;
-const lockOf = (item: Item | undefined): string => {
+export function remoteLockIdentity(item: Item | undefined): string => {
     const property = item?.Property as Record<string, unknown> | undefined;
     if (!property?.LockedBy) return "";
     // The base lock type is shared by BC custom locks; compare lock owner and explicit addon marker too.
@@ -33,7 +33,8 @@ const lockOf = (item: Item | undefined): string => {
         .map(([key]) => key)
         .sort();
     return JSON.stringify([property.LockedBy, property.LockMemberNumber ?? null, addonMarkers]);
-};
+}
+const lockOf = remoteLockIdentity;
 const isLocked = (item: Item | undefined) => lockOf(item) !== "";
 const slotIn = (items: Item[], group: string) => items.find((item) => groupOf(item) === group);
 
