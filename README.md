@@ -46,7 +46,11 @@ Settings: **Preferences → Extensions → Abyssal Seal**. Padlocks are disabled
 
 Abyssal Seal runs in the wearer's browser. It is not a server-enforced security boundary and cannot guarantee that every possible browser modification, game update or third-party addon is blocked. The wearer should keep the userscript enabled while using the lock. Remote lock requests and keyholder interactions require a compatible Abyssal Seal installation on the involved players' browsers.
 
-Run only one copy of Abyssal Seal. Divine Padlock can be installed alongside it in either load order. Abyssal Seal now recognises only the explicit `AbyssalSeal` item marker; a shared Bondage Club base-lock type or matching garment/slot is never enough. `UltimatePadlock` (Divine's marker) takes precedence even if an old build left both flags on an item.\n\nAbyssal locks made with the isolated 1.26.3+ asset/marker remain compatible. Locks from earlier releases reused Divine's asset and marker and cannot be auto-migrated safely; remove and reapply those legacy Abyssal locks manually. Genuine Divine Padlocks and their data are left untouched.\n\nSee [ABYSSAL-LOCK.md](ABYSSAL-LOCK.md) for the side-by-side, load-order, two-lock and relog test checklist.
+Run only one copy of Abyssal Seal. Divine Padlock can be installed alongside it in either load order. Abyssal Seal now recognises only the explicit `AbyssalSeal` item marker; a shared Bondage Club base-lock type or matching garment/slot is never enough. `UltimatePadlock` (Divine's marker) takes precedence even if an old build left both flags on an item.
+
+Abyssal locks made with the isolated 1.26.3+ asset/marker remain compatible. Locks from earlier releases reused Divine's asset and marker and cannot be auto-migrated safely; remove and reapply those legacy Abyssal locks manually. Genuine Divine Padlocks and their data are left untouched.
+
+See [ABYSSAL-LOCK.md](ABYSSAL-LOCK.md) for the side-by-side, load-order, two-lock and relog test checklist.
 
 ## Development
 
