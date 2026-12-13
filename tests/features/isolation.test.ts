@@ -21,6 +21,8 @@ describe("Abyssal Seal identity isolation", () => {
         const abyssalItem = { Property: {} } as unknown as Item;
 
         expect(isMarked(divineItem)).toBe(false);
+        mark(divineItem);
+        expect((divineItem.Property as unknown as Record<string, unknown>)?.AbyssalSeal).toBeUndefined();
         mark(abyssalItem);
         expect(isMarked(abyssalItem)).toBe(true);
         expect((abyssalItem.Property as unknown as Record<string, unknown>)?.AbyssalSeal).toBe(true);
