@@ -5,7 +5,7 @@ import { BaseLock } from "@/core/roles";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
 import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
 import { batchLock, internalAction, serverSync } from "./guards";
-import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
+import { groupOf, hasBaseLock, isForeignLockedItem, isMarked, mark, unmark } from "./marker";
 import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isAbyssalSealLock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
 import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
@@ -43,9 +43,13 @@ function registerLockHooks(): void {
         const lockName = typeof lock === "string" ? lock : lock?.Asset?.Name;
         if (lockName !== PADLOCK_ASSET_NAME) return next(args);
 
-        args[2] = BaseLock.EXCLUSIVE as AssetLockType;
         const resolveItem = () => (typeof itemOrGroup === "string" ? InventoryGet(C, itemOrGroup) : itemOrGroup);
         const before = resolveItem();
+        if (isForeignLockedItem(before)) {
+            toasts.error({ message: "This item still carries a Divine Padlock marker. Remove its old lock before applying Abyssal Seal.", duration: 6000 });
+            return;
+        }
+        args[2] = BaseLock.EXCLUSIVE as AssetLockType;
         if (before) mark(before);
         const result = next(args);
         const item = resolveItem();
