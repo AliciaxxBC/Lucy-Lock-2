@@ -97,10 +97,14 @@ try {
                 // The original Divine Padlock fork used the global `up-*` class prefix.
                 // Rewrite every TS source string at build time, preserving the UI exactly
                 // while ensuring the generated runtime owns an independent CSS namespace.
-                build.onLoad({ filter: /\.ts$/ }, async (args) => ({
-                    contents: fs.readFileSync(args.path, "utf8").replaceAll("up-", "as-"),
-                    loader: "ts"
-                }));
+                const sourceRoot = path.resolve("src") + path.sep;
+                build.onLoad({ filter: /\.ts$/ }, async (args) => {
+                    if (!args.path.startsWith(sourceRoot)) return null;
+                    return {
+                        contents: fs.readFileSync(args.path, "utf8").replaceAll("up-", "as-"),
+                        loader: "ts"
+                    };
+                });
             }
         }],
         keepNames: true,
