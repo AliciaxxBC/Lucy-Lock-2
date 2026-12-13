@@ -59,6 +59,7 @@ The wearer can configure their own settings unless a setting is locked by the pa
 - **Event log:** inspect recorded lock, unlock, configuration and supported blocked-attempt events.
 - **Keyholder alerts:** a player who placed a padlock may receive a notice if it disappears without a matching unlock record, with a relock action where supported.
 - **Remote wardrobe:** allowed players can use /asealremote <member number> to request remote appearance control from another room.
+- **Commands:** `/abyssal <member number or name>` applies Abyssal Seals to every free lockable item; `/asealstrict <member number> on|off|lock|unlock|permanent|unpermanent` manages strict mode; `/asealremote <member number>` requests remote appearance control; `/help abyssal` lists Abyssal Seal commands.
 
 Remote requests, padlock configuration updates, combination verification and consent prompts use Bondage Club's addon messaging. The relevant players need a compatible Abyssal Seal installation running for these cross-player features to work.
 
