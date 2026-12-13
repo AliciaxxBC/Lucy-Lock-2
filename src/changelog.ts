@@ -12,6 +12,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.26.4",
+        changes: [
+            "Abyssal Seal recognises locks only by its explicit item marker; a shared BC base-lock type or matching slot/item name is never enough.",
+            "Divine Padlock markers take precedence; remote sync, pending locks, timers, watchdogs and protections leave foreign locks untouched.",
+            "Shared game methods use ModSDK hooks, and remote undo compares addon markers and lock owners.",
+            "The interface and existing features are unchanged."
+        ]
+    },
+    {
         version: "1.26.3",
         changes: [
             "Abyssal Seal now has independent storage, lock asset, item marker and player sync data; Divine Padlock data is left untouched.",
