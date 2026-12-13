@@ -99,17 +99,20 @@ runtimeSandbox.window = runtimeSandbox;
 runtimeSandbox.globalThis = runtimeSandbox;
 
 try {
-    const standaloneHeaderEnd = standaloneCode.indexOf(endMarker);
-    const executable = standaloneHeaderEnd >= 0 ? standaloneCode.slice(standaloneHeaderEnd + endMarker.length) : standaloneCode;
-    vm.runInNewContext(executable, runtimeSandbox, { filename: "abyssal-seal-standalone.user.js" });
+    // Test the exact file fetched by the compact loader, not only the standalone fallback.
+    vm.runInNewContext(bundleCode, runtimeSandbox, { filename: "bundle.js" });
     await new Promise((resolve) => setTimeout(resolve, 100));
 } catch (error) {
     errors.push("runtime smoke test threw " + (error?.name ?? "error") + ": " + String(error?.message ?? error).slice(0, 300));
 }
 
 const mods = runtimeSandbox.bcModSdk?.getModsInfo?.() ?? [];
-if (!mods.some((mod) => mod.name === "Abyssal Seal")) {
-    errors.push("bundled mod did not register with the Mod SDK (registered: " + JSON.stringify(mods) + ")");
+const abyssalEntries = mods.filter((mod) => mod.name === "Abyssal Seal");
+if (abyssalEntries.length !== 1) {
+    errors.push("runtime bundle must register exactly one Abyssal Seal entry with the Mod SDK (registered: " + JSON.stringify(mods) + ")");
+}
+if (mods.some((mod) => mod.name === "Divine Padlock" || mod.name === "Ultimate Padlock")) {
+    errors.push("runtime bundle registered under a legacy or upstream mod name (registered: " + JSON.stringify(mods) + ")");
 }
 
 if (errors.length > 0) {
