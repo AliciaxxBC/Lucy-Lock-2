@@ -16,6 +16,7 @@ if (releaseNotes.version !== pkg.version) {
 }
 
 const repository = "https://github.com/AliciaxxBC/Lucy-Lock-2";
+const namespace = "https://github.com/AliciaxxBC/Abyssal-Seal";
 const userscriptUrl = "https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js";
 const bundleUrl = "https://cdn.jsdelivr.net/gh/AliciaxxBC/Lucy-Lock-2@main/bundle.js";
 
@@ -32,7 +33,7 @@ function createUserscriptHeader(scriptVersion) {
     return [
         "// ==UserScript==",
         "// @name         Abyssal Seal",
-        "// @namespace    " + repository,
+        "// @namespace    " + namespace,
         "// @version      " + scriptVersion,
         "// @description  Self-restoring, keyholder-controlled padlock and remote appearance tools for Bondage Club.",
         "// @author       AliciaxxBC",
