@@ -11,6 +11,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { eventTime } from "./clock";
+import { isForeignLockedItem } from "./marker";
 import { playerEventLog } from "./eventLog";
 import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, nonForeignPadlockGroups } from "./registry";
 import { relationshipBetween, relationshipWithPlayer } from "./relations";
@@ -167,7 +168,7 @@ type RelockResult = "sent" | "not_allowed" | "slot_taken" | "already_locked";
 /** Locks locally; the caller sends the appearance. */
 function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock, settings: Promise<boolean>[]): RelockResult {
     let item = InventoryGet(wearer, group);
-    if (item && item.Asset.Name !== padlock.item) return "slot_taken";
+    if (item && (item.Asset.Name !== padlock.item || isForeignLockedItem(item))) return "slot_taken";
     if (item?.Property?.LockedBy) return "already_locked";
     if (!item) {
         item = putItemBack(wearer, group, padlock);
