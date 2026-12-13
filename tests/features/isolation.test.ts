@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOD_KEY, MOD_NAME, PADLOCK_ASSET_NAME, INSPECT_SCREEN_NAME, STRICT_REMOTE_SCREEN_NAME, STRICT_MARK_KEY } from "@/config";
-import { isForeignLockedItem, isMarked, mark, unmark } from "@/features/padlock/marker";
+import { isForeignLockedItem, isForeignSavedItem, isMarked, mark, unmark } from "@/features/padlock/marker";
 import { isAbyssalSealLock } from "@/features/padlock/registry";
 import { BaseLock } from "@/core/roles";
 import { remoteLockIdentity } from "@/features/remoteControl/undo";
@@ -61,6 +61,9 @@ describe("Abyssal Seal identity isolation", () => {
         expect(isAbyssalSealLock(mixedLegacyMarker)).toBe(false);
         expect(isForeignLockedItem(mixedLegacyMarker)).toBe(true);
         expect(isForeignLockedItem(divineMarkerWithoutBaseLock)).toBe(true);
+        expect(isForeignSavedItem({ property: { LockedBy: BaseLock.EXCLUSIVE, UltimatePadlock: true } })).toBe(true);
+        expect(isForeignSavedItem({ property: { LockedBy: BaseLock.EXCLUSIVE } })).toBe(true);
+        expect(isForeignSavedItem({ property: { LockedBy: BaseLock.EXCLUSIVE, AbyssalSeal: true } })).toBe(false);
         expect(isForeignLockedItem(divineItem)).toBe(true);
         expect(isForeignLockedItem(unmarkedBaseLock)).toBe(true);
         expect(isAbyssalSealLock(abyssalItem)).toBe(true);
