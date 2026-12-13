@@ -67,6 +67,8 @@ if (/Player\.CanChangeOwnClothes\s*=/.test(integrationSource)) errors.push("Abys
 if (/socket\.emit\s*=/.test(antiCheatSource)) errors.push("Abyssal source directly replaces ServerSocket.emit");
 if (!integrationSource.includes('hookOptional("Player.CanChangeOwnClothes"')) errors.push("shared wardrobe method is not installed through ModSDK");
 if (!antiCheatSource.includes('hookOptional("ServerSocket.emit"')) errors.push("socket guard is not installed through ModSDK");
+if (!antiCheatSource.includes("immersionCheckboxGuards = new WeakMap")) errors.push("shared ShowUngarbledMessages wrapper registry is missing");
+if (!antiCheatSource.includes("refreshUngarbledSettingGuard();")) errors.push("shared preference wrapper is not refreshed after addon redefinitions");
 if (integrationSource.includes("markRemoteLocks") || integrationSource.includes("markAllRemoteLocks")) errors.push("remote sync still infers Abyssal ownership from slot/item name");
 if (!markerSource.includes("item.Property.UltimatePadlock !== true")) errors.push("Divine marker precedence is missing");
 if (!registrySource.includes("return !!item && isMarked(item) && hasBaseLock(item);")) errors.push("Abyssal lock predicate is not marker-only");
