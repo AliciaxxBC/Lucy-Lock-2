@@ -6,7 +6,7 @@ import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
 import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
 import { batchLock, internalAction, serverSync } from "./guards";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
-import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
+import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isAbyssalSealLock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
 import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -14,8 +14,8 @@ import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 
 export function markRemoteLocks(C: Character | null | undefined): void {
-    if (!C || C.IsPlayer() || !C.UltimatePadlock) return;
-    const locks = C.UltimatePadlock.padlock.locks ?? {};
+    if (!C || C.IsPlayer() || !C.AbyssalSeal) return;
+    const locks = C.AbyssalSeal.padlock.locks ?? {};
     for (const item of C.Appearance) {
         if (!hasBaseLock(item)) continue;
         if (locks[groupOf(item)]?.item.name === item.Asset.Name) mark(item);
@@ -35,7 +35,7 @@ function appliedByMemberNumber(appliedBy: unknown): number {
     return Player.MemberNumber;
 }
 
-const supportsUltimatePadlock = (C: Character | null | undefined) => !!C && (C.IsPlayer() || !!C.UltimatePadlock);
+const supportsAbyssalSeal = (C: Character | null | undefined) => !!C && (C.IsPlayer() || !!C.AbyssalSeal);
 
 /** Asked for every item a dialog shows: computed once per frame and character. */
 let outfitMemo: { time: number; C: Character; locked: boolean } | null = null;
@@ -49,7 +49,7 @@ function outfitLocked(C: Character | null | undefined): boolean {
 }
 
 function registerLockHooks(): void {
-    // Applying our asset really applies an exclusive base lock, marked as Divine Padlock.
+    // Applying our asset really applies an exclusive base lock, marked as Abyssal Seal.
     hook("InventoryLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, itemOrGroup, lock, appliedBy] = args;
         const lockName = typeof lock === "string" ? lock : lock?.Asset?.Name;
@@ -69,7 +69,7 @@ function registerLockHooks(): void {
             if (playerLocks()[group]) return result;
             registerPadlock(group, appliedByMemberNumber(appliedBy));
             if (!batchLock.active) saveStorage();
-        } else if (C.UltimatePadlock && !batchLock.active) {
+        } else if (C.AbyssalSeal && !batchLock.active) {
             sendPutPadlock(C, group);
         }
         return result;
@@ -78,7 +78,7 @@ function registerLockHooks(): void {
     // Only keyholders can unlock.
     hook("DialogCanUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [target, item] = args;
-        if (!supportsUltimatePadlock(target) || !isUltimatePadlock(item, target)) return next(args);
+        if (!supportsAbyssalSeal(target) || !isAbyssalSealLock(item, target)) return next(args);
         const group = groupOf(item);
         if (!getPadlockSettings(target, group)) return next(args);
         return hasKeyToPadlock(group, Player, target);
@@ -88,7 +88,7 @@ function registerLockHooks(): void {
     hook("InventoryUnlock", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [target, itemOrGroup] = args;
         const item = typeof itemOrGroup === "string" ? InventoryGet(target, itemOrGroup) : itemOrGroup;
-        if (item && isUltimatePadlock(item, target)) {
+        if (item && isAbyssalSealLock(item, target)) {
             unmark(item);
             const group = groupOf(item);
             if (target?.IsPlayer() && playerLocks()[group] && (internalAction.active || hasKeyToPadlock(group, Player, Player))) {
@@ -108,7 +108,7 @@ function registerBundleHooks(): void {
     hook("ItemPropertiesCompress", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const result = next(args);
         if (result && typeof result === "object" && isMarked(args[0])) {
-            (result as Record<string, unknown>).UltimatePadlock = true;
+            (result as Record<string, unknown>).AbyssalSeal = true;
         }
         return result;
     });
@@ -116,7 +116,7 @@ function registerBundleHooks(): void {
     hook("ItemPropertiesDecompress", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [item, properties] = args;
         const result = next(args);
-        if (item?.Property && hasBaseLock(item) && (properties as Record<string, unknown> | undefined)?.UltimatePadlock === true) {
+        if (item?.Property && hasBaseLock(item) && (properties as Record<string, unknown> | undefined)?.AbyssalSeal === true) {
             mark(item);
         }
         return result;
@@ -128,7 +128,7 @@ function registerMenuHooks(): void {
         const C = CharacterGetCurrent();
         const [status] = args;
         if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
-            supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            supportsAbyssalSeal(C) && isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
             args[0] = C.IsPlayer()
                 ? t("bc_status.locked_self")
                 : t("bc_status.locked_other", { name: nickname(C) });
@@ -141,7 +141,7 @@ function registerMenuHooks(): void {
         const result = next(args);
         const [C] = args;
         if (DialogMenuMode === "locked" && C?.FocusGroup && Array.isArray(DialogMenuButton) &&
-            supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            supportsAbyssalSeal(C) && isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
             DialogMenuButton = DialogMenuButton.map((button) => (button === "InspectLockDisabled" ? "InspectLock" : button));
         }
         return result;
@@ -159,7 +159,7 @@ function registerMenuHooks(): void {
     // Don't offer the padlock on players who can't receive it.
     hook("DialogInventoryAdd", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, item] = args;
-        if (isPadlockAsset(item.Asset) && !supportsUltimatePadlock(C)) return;
+        if (isPadlockAsset(item.Asset) && !supportsAbyssalSeal(C)) return;
         return next(args);
     });
 
@@ -167,7 +167,7 @@ function registerMenuHooks(): void {
     hook("DialogGetLockIcon", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [item] = args;
         const C = CharacterGetCurrent();
-        if (InventoryItemHasEffect(item, "Lock") && supportsUltimatePadlock(C ?? Player) && isUltimatePadlock(item, C)) {
+        if (InventoryItemHasEffect(item, "Lock") && supportsAbyssalSeal(C ?? Player) && isAbyssalSealLock(item, C)) {
             return [PADLOCK_ASSET_NAME as InventoryIcon];
         }
         return next(args);
@@ -183,7 +183,7 @@ function registerMenuHooks(): void {
             const entry = result.tooltip[1]?.querySelector(`[id$="-icon-li-${PADLOCK_ASSET_NAME}"]`);
             if (entry instanceof HTMLElement) {
                 entry.style.backgroundImage = `url("${PADLOCK_IMAGE}")`;
-                entry.textContent = "Divine Padlock";
+                entry.textContent = "Abyssal Seal";
             }
         }
         return result as never;
@@ -204,7 +204,7 @@ function registerMenuHooks(): void {
 
     hook("DialogCanInspectLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [item] = args;
-        if (supportsUltimatePadlock(CharacterGetCurrent()) && isUltimatePadlock(item, CharacterGetCurrent())) return true;
+        if (supportsAbyssalSeal(CharacterGetCurrent()) && isAbyssalSealLock(item, CharacterGetCurrent())) return true;
         return next(args);
     });
 
@@ -245,7 +245,7 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
-    // Players without the mod see "Divine Padlock" instead of an unknown asset name.
+    // Players without the mod see "Abyssal Seal" instead of an unknown asset name.
     hook("ServerSend", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Dictionary?: unknown[] } | undefined];
         if (command === "ChatRoomChat" && Array.isArray(data?.Dictionary)) {
@@ -254,7 +254,7 @@ function registerMenuHooks(): void {
                 const record = entry as Record<string, unknown> | null;
                 if (record && record.AssetName === PADLOCK_ASSET_NAME && typeof record.Tag === "string") {
                     changed = true;
-                    return { Tag: record.Tag, Text: "Divine Padlock" };
+                    return { Tag: record.Tag, Text: "Abyssal Seal" };
                 }
                 return entry;
             });
