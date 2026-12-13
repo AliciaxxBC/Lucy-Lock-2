@@ -22,7 +22,7 @@ import { registerOwnerSettings } from "./ownerSettings";
 import { registerAntiDeaf } from "./antiDeaf";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
-import { isForeignLockedItem } from "./marker";
+import { isForeignLockedItem, isForeignSavedItem } from "./marker";
 
 let loaded = false;
 
@@ -34,7 +34,8 @@ function reconcileSavedPadlocks(): { storageChanged: boolean; appearanceChanged:
 
     for (const group of playerLockGroups()) {
         const current = InventoryGet(Player, group);
-        if (isForeignLockedItem(current)) {
+        const savedEntry = modStorage.padlock.locks?.[group];
+        if (isForeignSavedItem(savedEntry?.item) || isForeignLockedItem(current)) {
             removePadlockEntry(group, { kind: "released_invalid" });
             storageChanged = true;
             continue;
