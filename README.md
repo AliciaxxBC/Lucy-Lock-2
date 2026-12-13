@@ -48,7 +48,7 @@ Abyssal Seal runs in the wearer's browser. It is not a server-enforced security 
 
 Run only one copy of Abyssal Seal. Divine Padlock can be installed alongside it in either load order. Abyssal Seal now recognises only the explicit `AbyssalSeal` item marker; a shared Bondage Club base-lock type or matching garment/slot is never enough. `UltimatePadlock` (Divine's marker) takes precedence even if an old build left both flags on an item.
 
-Abyssal locks made with the isolated 1.26.4+ asset/marker remain compatible. Locks from earlier releases reused Divine's asset and marker and cannot be auto-migrated safely; remove and reapply those legacy Abyssal locks manually. Genuine Divine Padlocks and their data are left untouched.
+Abyssal locks made with the isolated 1.26.3+ asset/marker remain compatible. Locks from pre-1.26.3 releases reused Divine's asset and marker and cannot be auto-migrated safely; remove and reapply those legacy Abyssal locks manually. Genuine Divine Padlocks and their data are left untouched.
 
 See [ABYSSAL-LOCK.md](ABYSSAL-LOCK.md) for the side-by-side, load-order, two-lock and relog test checklist.
 
