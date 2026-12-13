@@ -68,11 +68,11 @@ function registerLockHooks(): void {
     });
 
     // Only keyholders can unlock.
-    hook("DialogCanUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+    hook("DialogCanUnlock", HookPriority.TOP, (args, next) => {
         const [target, item] = args;
-        if (!supportsAbyssalSeal(target) || !isAbyssalSealLock(item, target)) return next(args);
+        if (!isAbyssalSealLock(item, target)) return next(args);
         const group = groupOf(item);
-        if (!getPadlockSettings(target, group)) return next(args);
+        if (!getPadlockSettings(target, group)) return false;
         return hasKeyToPadlock(group, Player, target);
     });
 
@@ -120,7 +120,7 @@ function registerMenuHooks(): void {
         const C = CharacterGetCurrent();
         const [status] = args;
         if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
-            supportsAbyssalSeal(C) && isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
             args[0] = C.IsPlayer()
                 ? t("bc_status.locked_self")
                 : t("bc_status.locked_other", { name: nickname(C) });
@@ -133,7 +133,7 @@ function registerMenuHooks(): void {
         const result = next(args);
         const [C] = args;
         if (DialogMenuMode === "locked" && C?.FocusGroup && Array.isArray(DialogMenuButton) &&
-            supportsAbyssalSeal(C) && isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
             DialogMenuButton = DialogMenuButton.map((button) => (button === "InspectLockDisabled" ? "InspectLock" : button));
         }
         return result;
@@ -156,10 +156,10 @@ function registerMenuHooks(): void {
     });
 
     // Plain icon name: BC compares icons by name on refresh, so a custom object was appended each time.
-    hook("DialogGetLockIcon", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    hook("DialogGetLockIcon", HookPriority.TOP, (args, next) => {
         const [item] = args;
         const C = CharacterGetCurrent();
-        if (InventoryItemHasEffect(item, "Lock") && supportsAbyssalSeal(C ?? Player) && isAbyssalSealLock(item, C)) {
+        if (InventoryItemHasEffect(item, "Lock") && isAbyssalSealLock(item, C)) {
             return [PADLOCK_ASSET_NAME as InventoryIcon];
         }
         return next(args);
@@ -187,9 +187,9 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
-    hook("DialogCanInspectLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    hook("DialogCanInspectLock", HookPriority.TOP, (args, next) => {
         const [item] = args;
-        if (supportsAbyssalSeal(CharacterGetCurrent()) && isAbyssalSealLock(item, CharacterGetCurrent())) return true;
+        if (isAbyssalSealLock(item, CharacterGetCurrent())) return true;
         return next(args);
     });
 
