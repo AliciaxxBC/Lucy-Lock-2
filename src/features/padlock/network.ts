@@ -12,12 +12,12 @@ import { onPacket, sendPacket } from "@/sdk/messaging";
 type Group = AssetGroupItemName;
 
 const PACKET = {
-    put: "putPadlock",
-    update: "changePadlockSettings",
-    sync: "syncPadlockConfigurations",
-    remove: "removePadlock",
-    verify: "verifyCombination",
-    verifyResult: "combinationResult"
+    put: "abyssalSeal.putPadlock",
+    update: "abyssalSeal.changePadlockSettings",
+    sync: "abyssalSeal.syncPadlockConfigurations",
+    remove: "abyssalSeal.removePadlock",
+    verify: "abyssalSeal.verifyCombination",
+    verifyResult: "abyssalSeal.combinationResult"
 } as const;
 
 const isForPlayer = (data: { targetMemberNumber?: number }) => data.targetMemberNumber === Player.MemberNumber;
