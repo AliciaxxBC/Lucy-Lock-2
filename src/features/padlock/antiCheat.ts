@@ -10,7 +10,7 @@ import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
 import { markPermanentStrict } from "./strictMark";
 import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, restoreCooldown, safewordAction } from "./guards";
-import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
+import { getPadlockSettings, hasKeyToPadlock, nonForeignPadlockGroups, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
 import { isForeignLockedItem } from "./marker";
 import { breakRefusal } from "./collarLock";
 import { toasts } from "@/sdk/ui/toasts";
@@ -312,7 +312,8 @@ function targetsOther(target: string): boolean {
 
 function registerCommandGuard(): void {
     hook("CommandExecute", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
-        const worn = playerLockGroups().map((group) => getPadlockSettings(Player, group));
+        const wornGroups = nonForeignPadlockGroups(Player);
+        const worn = wornGroups.map((group) => getPadlockSettings(Player, group));
         const enabled = !!modStorage.padlock.enabled;
         const command = blockedCommand(args[0], BLOCKED_CHEAT_COMMANDS, {
             padlockProtects: enabled && worn.some((settings) => settings?.preventCheatCommands),
@@ -320,7 +321,7 @@ function registerCommandGuard(): void {
             hidesInfo: worn.some((settings) => settings?.opaque || settings?.hideTimer),
             strict: modStorage.padlock.strict === true,
             // Nothing is blocked while no padlock is worn, even in strict mode.
-            wearsPadlock: playerLockGroups().length > 0,
+            wearsPadlock: wornGroups.length > 0,
             canLeave: playerCanLeave,
             targetsOther
         });
