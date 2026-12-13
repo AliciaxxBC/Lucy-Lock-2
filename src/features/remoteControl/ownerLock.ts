@@ -7,7 +7,7 @@ import { onRequest, request, sendAction } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
 
-const REQUEST = "remoteLockControl";
+const REQUEST = "abyssalSeal.remoteLockControl";
 
 const isOwner = (member: number) => Player.IsOwnedByMemberNumber(member);
 const isAction = (value: unknown): value is RemoteLockAction => REMOTE_LOCK_ACTIONS.includes(value as RemoteLockAction);
