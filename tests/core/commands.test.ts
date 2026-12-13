@@ -28,7 +28,7 @@ describe("blockedCommand", () => {
         expect(blockedCommand("/naked", PADLOCK, ctx)).toBeNull();
     });
 
-    it("blocks nothing while no Divine Padlock is worn, even in strict mode", () => {
+    it("blocks nothing while no Abyssal Seal is worn, even in strict mode", () => {
         const ctx = { padlockProtects: false, strict: true, wearsPadlock: false, canLeave: held };
         for (const command of ["/unlock", "/naked", "/totalrelease", "/leave", "/untie"]) {
             expect(blockedCommand(command, PADLOCK, ctx)).toBeNull();
@@ -69,13 +69,13 @@ describe("blockedCommand", () => {
 
     it("lets the wearer /dlock themselves", () => {
         const ctx = { padlockProtects: true, outfitLocked: true, strict: true, wearsPadlock: true, canLeave: held, targetsOther: () => false };
-        expect(blockedCommand("/dlock me", BLOCKED_CHEAT_COMMANDS, ctx)).toBeNull();
+        expect(blockedCommand("/abyssal me", BLOCKED_CHEAT_COMMANDS, ctx)).toBeNull();
     });
 
     it("never blocks ordinary or safeword commands", () => {
         const ctx = { padlockProtects: true, strict: true, wearsPadlock: true, canLeave: held, targetsOther: (t: string) => t === "1" };
         for (const command of ["/me smiles", "/whisper 1 hi", "/strict 1 on", "/connect 1", "/safeword", "/safewordspecific", "/beep 1 hi"]) {
-            expect(blockedCommand(command, [...PADLOCK, "/strict"], ctx)).toBeNull();
+            expect(blockedCommand(command, [...PADLOCK, "/asealstrict"], ctx)).toBeNull();
         }
     });
 
