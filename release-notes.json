@@ -6,6 +6,7 @@
     "Remove unsafe remote-sync marker inference and validate pending remote locks and remote editor drafts against the explicit marker.",
     "Protect timer expiry, watchdog recovery, outfit guards, strict checks and keyholder actions from foreign locks.",
     "Route Player.CanChangeOwnClothes and ServerSocket.emit interception through ModSDK hooks so Abyssal handlers chain with other addons in either load order.",
-    "Remote wardrobe Undo now distinguishes addon lock markers and lock owners even when both use the same BC base-lock type; the UI is unchanged."
+    "Remote wardrobe Undo now distinguishes addon lock markers and lock owners even when both use the same BC base-lock type; the UI is unchanged.",
+    "Compose and refresh the shared ShowUngarbledMessages preference guard so Divine Padlock, Abyssal Seal and later WCE updates do not overwrite one another."
   ]
 }
