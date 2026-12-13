@@ -8,7 +8,7 @@ import { scheduleRestore } from "./enforcement";
 import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
-import { markPermanentStrict } from "./strictMark";
+import { markPermanentStrict } from "./asealstrictMark";
 import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, restoreCooldown, safewordAction } from "./guards";
 import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
 import { breakRefusal } from "./collarLock";
@@ -215,7 +215,7 @@ function registerUpdateGuards(): void {
 
 const APPROVE_PRIORITY = -100 as HookPriority;
 const SOCKET_GUARDED = new Set(["AccountUpdate", "AccountOwnership", "ChatRoomCharacterUpdate", "ChatRoomCharacterItemUpdate"]);
-const SOCKET_MARK = Symbol("divinePadlockSocket");
+const SOCKET_MARK = Symbol("abyssalSealSocket");
 /** Payloads that went through ServerSend, with their message. */
 const approved = new WeakMap<object, string>();
 
@@ -348,7 +348,7 @@ function playerCanLeave(): boolean {
 
 /** A tie with the player counts as self. */
 function targetsOther(target: string): boolean {
-    // A member number may name someone outside the room (/rdress, /strict).
+    // A member number may name someone outside the room (/asealremote, /asealstrict).
     if (/^\d+$/.test(target)) return Number(target) !== Player.MemberNumber;
     const character = findRoomCharacter(target);
     return !!character && !character.IsPlayer();
@@ -456,7 +456,7 @@ function registerSenseGuards(): void {
 
     // Deafened: no `OriginalMsg` shown. Runs before BC's display (500).
     ChatRoomRegisterMessageHandler({
-        Description: "Divine Padlock: no anti deafen",
+        Description: "Abyssal Seal: no anti deafen",
         Priority: 450,
         Callback: (data, _sender, _msg, metadata) => {
             if (metadata?.OriginalMsg && (data.Type === "Chat" || data.Type === "Whisper") &&
