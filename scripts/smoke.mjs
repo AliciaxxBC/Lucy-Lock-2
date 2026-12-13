@@ -54,6 +54,7 @@ for (const item of ["ULTIMATE_PADLOCK", "UltimatePadlockStrict", "up-"]) {
 }
 
 const integrationSource = fs.readFileSync("src/features/padlock/integration.ts", "utf8");
+const inspectSource = fs.readFileSync("src/features/padlock/inspect.ts", "utf8");
 const antiCheatSource = fs.readFileSync("src/features/padlock/antiCheat.ts", "utf8");
 const markerSource = fs.readFileSync("src/features/padlock/marker.ts", "utf8");
 const registrySource = fs.readFileSync("src/features/padlock/registry.ts", "utf8");
@@ -67,6 +68,9 @@ if (/Player\.CanChangeOwnClothes\s*=/.test(integrationSource)) errors.push("Abys
 if (/socket\.emit\s*=/.test(antiCheatSource)) errors.push("Abyssal source directly replaces ServerSocket.emit");
 if (!integrationSource.includes('hookOptional("Player.CanChangeOwnClothes"')) errors.push("shared wardrobe method is not installed through ModSDK");
 if (!integrationSource.includes('hook("DialogCanUnlock", HookPriority.TOP')) errors.push("Abyssal lock permission does not take precedence on its own marked item");
+if (!integrationSource.includes('hook("DialogCanInspectLock", HookPriority.TOP')) errors.push("Abyssal inspect decision can be overridden by a foreign lock handler");
+if (!integrationSource.includes('hook("DialogExtendItem", HookPriority.TOP')) errors.push("Abyssal item-menu inspect routing is not first for its own marker");
+if (!inspectSource.includes('hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.TOP')) errors.push("Abyssal base-lock inspect routing can be captured by a foreign addon");
 if (!antiCheatSource.includes('hookOptional("ServerSocket.emit"')) errors.push("socket guard is not installed through ModSDK");
 if (!antiCheatSource.includes("immersionCheckboxGuards = new WeakMap")) errors.push("shared ShowUngarbledMessages wrapper registry is missing");
 if (!antiCheatSource.includes("refreshUngarbledSettingGuard();")) errors.push("shared preference wrapper is not refreshed after addon redefinitions");
