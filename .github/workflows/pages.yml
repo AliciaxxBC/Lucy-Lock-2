@@ -1,5 +1,5 @@
 # First standalone userscript release build; workflow can also be started manually.
-name: Build and deploy
+name: Build and publish
 
 on:
   push:
@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -69,17 +67,3 @@ jobs:
           path: site/abyssal-seal.user.js
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
