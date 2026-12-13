@@ -45,6 +45,10 @@ describe("Abyssal Seal identity isolation", () => {
             Property: { LockedBy: BaseLock.EXCLUSIVE, AbyssalSeal: true }
         } as unknown as Item;
 
+        const divineMarkerWithoutBaseLock = {
+            Property: { UltimatePadlock: true }
+        } as unknown as Item;
+
         const mixedLegacyMarker = {
             Asset: { Name: "LeatherCuffs", Group: { Name: "ItemArms" } },
             Property: { LockedBy: BaseLock.EXCLUSIVE, AbyssalSeal: true, UltimatePadlock: true }
@@ -54,6 +58,7 @@ describe("Abyssal Seal identity isolation", () => {
         expect(isAbyssalSealLock(unmarkedBaseLock)).toBe(false);
         expect(isAbyssalSealLock(mixedLegacyMarker)).toBe(false);
         expect(isForeignLockedItem(mixedLegacyMarker)).toBe(true);
+        expect(isForeignLockedItem(divineMarkerWithoutBaseLock)).toBe(true);
         expect(isForeignLockedItem(divineItem)).toBe(true);
         expect(isForeignLockedItem(unmarkedBaseLock)).toBe(true);
         expect(isAbyssalSealLock(abyssalItem)).toBe(true);
