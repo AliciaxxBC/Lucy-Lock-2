@@ -33,7 +33,7 @@ export const TARGETED_COMMANDS: readonly string[] = [
     "/release", "/totalrelease", "/untie", "/unlock", "/free", "/unrestrain", "/unbind",
     "/strip", "/removelocks", "/unlockall", "/releaseall", "/removecollar",
     "/naked", "/underwear", "/clothes", "/randomize", "/wardrobe", "/wrobe",
-    "/wimport1", "/wimport2", "/wimport3", "/dlock", "/hint", "/lock", "/rdress", "/sleep",
+    "/wimport1", "/wimport2", "/wimport3", "/abyssal", "/hint", "/lock", "/rdress", "/sleep",
     "/spin", "/strict", "/restrain", "/pet", "/solidity", "/pose2", "/allcolor"
 ];
 
