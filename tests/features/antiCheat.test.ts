@@ -53,6 +53,7 @@ beforeAll(() => {
     Object.assign(globalThis, {
         PreferenceSubscreenImmersionCheckboxes: [ungarbledBox],
         Player: player,
+        ServerSocket: { emit: vi.fn() },
         ServerPlayerIsInChatRoom: () => true,
         InventoryGet: (_c: unknown, group: string) => ({ Asset: { Name: "Previous" }, group }),
         InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
@@ -61,6 +62,14 @@ beforeAll(() => {
         ChatRoomRegisterMessageHandler: (handler: { Priority: number; Callback: MessageCallback }) => messageHandlers.push(handler)
     });
     registerAntiCheat();
+});
+
+
+describe("shared ModSDK game-function hooks", () => {
+    it("registers the direct socket guard as a ModSDK hook instead of replacing emit", () => {
+        expect(hooks.has("ServerSocket.emit")).toBe(true);
+        expect(typeof (globalThis as any).ServerSocket.emit).toBe("function");
+    });
 });
 
 describe("external wardrobe guard", () => {
