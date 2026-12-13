@@ -1,4 +1,4 @@
-# First standalone userscript release build; workflow can also be started manually.
+# Build and publish the compact loader plus its remote runtime bundle.
 name: Build and publish
 
 on:
@@ -32,8 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Production at the site root, the dev branch under /dev.
-      - name: Build
+      - name: Build and check
         run: |
           build() {
             git worktree add -q "build/$1" "origin/$1"
@@ -45,25 +44,29 @@ jobs:
             build dev dev
             cp -r build/dev/dist site/dev
           fi
-      - name: Publish the installable userscript to the repository root
+      - name: Publish the loader and runtime bundle to the repository root
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp build/main/dist/abyssal-seal.user.js ./abyssal-seal.user.js
+          cp build/main/dist/bundle.js ./bundle.js
           cp build/main/DOWNLOAD.md ./DOWNLOAD.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add abyssal-seal.user.js DOWNLOAD.md
+          git add abyssal-seal.user.js bundle.js DOWNLOAD.md
           if ! git diff --cached --quiet; then
-            git commit -m "Publish Abyssal Seal userscript"
+            git commit -m "Publish Abyssal Seal loader and bundle"
             git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
             git push origin HEAD:main
           fi
-      - name: Upload standalone userscript artifact
+      - name: Upload loader, bundle and standalone fallback
         uses: actions/upload-artifact@v4
         with:
-          name: abyssal-seal-userscript
-          path: site/abyssal-seal.user.js
+          name: abyssal-seal-release
+          path: |
+            site/abyssal-seal.user.js
+            site/bundle.js
+            site/abyssal-seal-standalone.user.js
           if-no-files-found: error
           retention-days: 14
