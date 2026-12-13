@@ -1,8 +1,8 @@
-/** Marks a BC base lock as a Divine Padlock; kept in bundles by the ItemProperties hooks in `integration.ts`. */
+/** Marks a BC base lock as a Abyssal Seal; kept in bundles by the ItemProperties hooks in `integration.ts`. */
 import { BaseLock, isBaseLock } from "@/core/roles";
 
 export function isMarked(item: Item | null | undefined): boolean {
-    return item?.Property?.UltimatePadlock === true;
+    return item?.Property?.AbyssalSeal === true;
 }
 
 export function mark(item: Item): void {
