@@ -9,7 +9,7 @@ Abyssal Seal adds a special padlock to Bondage Club. A wearer can allow other pl
 ## 1. Install and open the settings
 
 1. Install Violentmonkey in your browser.
-2. Install the [Abyssal Seal userscript](https://aliciaxxbc.github.io/Lucy-Lock-2/abyssal-seal.user.js).
+2. Install the [Abyssal Seal userscript](https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js).
 3. Reload the Bondage Club page and log in.
 4. Open **Preferences → Extensions → Abyssal Seal**.
 5. In the padlock access section, enable **Padlocks allowed** before another player tries to put one on you.

@@ -2,11 +2,11 @@
 
 **Latest version:** 1.26.1
 
-**Download / install:** [Abyssal Seal 1.26.1 (.user.js)](https://aliciaxxbc.github.io/Lucy-Lock-2/abyssal-seal.user.js)
+**Download / install:** [Abyssal Seal 1.26.1 (.user.js)](https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js)
 
 **Repository:** [AliciaxxBC/Lucy-Lock-2](https://github.com/AliciaxxBC/Lucy-Lock-2)
 
-This is the complete, compiled userscript. Its runtime and dependencies are bundled into the file; it does not use FUSAM, @require, or a remote code loader. Violentmonkey checks the update URL in the userscript header for future releases.
+This is the complete, compiled userscript. Its runtime and dependencies are bundled into the file; it does not use FUSAM, @require, or a remote code loader. The build workflow publishes this file to the repository root and uploads a short-lived Actions artifact. Violentmonkey checks the raw-file update URL in the userscript header for future releases.
 
 ## Changes in 1.26.1
 

@@ -5,7 +5,7 @@ A [Bondage Club](https://www.bondage-europe.com/) mod that adds the **Abyssal Se
 ## Install with Violentmonkey (no FUSAM)
 
 1. Install the [Violentmonkey browser extension](https://violentmonkey.github.io/).
-2. Open the [Abyssal Seal userscript](https://aliciaxxbc.github.io/Lucy-Lock-2/abyssal-seal.user.js).
+2. Open the [Abyssal Seal userscript](https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js).
 3. Confirm **Install** in Violentmonkey.
 4. Reload Bondage Club and log in.
 5. Open **Preferences → Extensions → Abyssal Seal**.
