@@ -215,6 +215,50 @@ function registerUpdateGuards(): void {
 
 const APPROVE_PRIORITY = -100 as HookPriority;
 const SOCKET_GUARDED = new Set(["AccountUpdate", "AccountOwnership", "ChatRoomCharacterUpdate", "ChatRoomCharacterItemUpdate"]);
+
+/** Payloads that went through ServerSend, with their message. */
+const approved = new WeakMap<object, string>();
+
+/** Keeps the Abyssal save and strict marker; an edited save is a bypass when something is at stake. */
+function guardAccount(data: unknown): void {
+    const { saveEdited, markDropped } = guardAccountUpdate(data, {
+        key: MOD_KEY,
+        saved: lastSavedValue(),
+        markKey: STRICT_MARK_KEY,
+        permanent: modStorage.padlock.strictPermanent === true
+    });
+    if (markDropped) markPermanentStrict();
+    if (!saveEdited) return;
+    keepSavedValue();
+    if (protectedGroups(Player).length > 0 || modStorage.padlock.strict === true) block("save edit", Player);
+}
+
+/** Packets that take a protected Abyssal item off. */
+function blockedPacket(command: string, data: unknown, via: string): boolean {
+    if (typeof data !== "object" || data === null) return false;
+    const payload = data as Record<string, unknown>;
+    if (command === "ChatRoomCharacterItemUpdate") {
+        const targetNumber = typeof payload.Target === "number" ? payload.Target : undefined;
+        const target = targetNumber === Player.MemberNumber ? Player : targetNumber !== undefined ? findCharacter(targetNumber) : null;
+        const group = payload.Group as Group | undefined;
+        if (target && isGroupProtected(group, target)) {
+            const settings = getPadlockSettings(target, group!);
+            const property = payload.Property as ItemPropertiesMinimized | undefined;
+            if (!settings || payload.Name !== settings.item.name || !property?.LockedBy) {
+                block(`${via} item packet bypass`, target);
+                return true;
+            }
+        }
+    } else if (command === "ChatRoomCharacterUpdate" && Array.isArray(payload.Appearance)) {
+        const target = characterFromUpdatePacket(payload);
+        if (target && hasProtectedPadlock(target) && stripsProtectedLockInBundle(target, payload.Appearance as BundleEntry[])) {
+            block(`${via} character packet bypass`, target);
+            return true;
+        }
+    }
+    return false;
+}
+
 /**
  * ModSDK hook for packets emitted directly through Socket.IO (bypassing ServerSend).
  * Registered once ServerSocket exists; it participates in the shared ModSDK hook chain.
