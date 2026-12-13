@@ -3,7 +3,7 @@ import { MOD_KEY, MOD_NAME, PADLOCK_ASSET_NAME, INSPECT_SCREEN_NAME, STRICT_REMO
 import { isForeignLockedItem, isForeignSavedItem, isMarked, mark, unmark } from "@/features/padlock/marker";
 import { isAbyssalSealLock } from "@/features/padlock/registry";
 import { BaseLock } from "@/core/roles";
-import { remoteLockIdentity } from "@/features/remoteControl/undo";
+import { remoteLockIdentity } from "@/features/remoteControl/lockIdentity";
 
 describe("Abyssal Seal identity isolation", () => {
     it("uses identifiers that do not overlap Divine Padlock", () => {
