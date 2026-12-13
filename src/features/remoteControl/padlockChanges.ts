@@ -51,8 +51,8 @@ const pending = new Map<Group, Pending>();
 /** A group is either in `pending` or in one sync, so the order they apply in does not matter. */
 let syncs: RemotePadlockSync[] = [];
 
-const VERIFY_REQUEST = "remoteControlVerify";
-const LOG_REQUEST = "remoteControlLog";
+const VERIFY_REQUEST = "abyssalSeal.remoteControlVerify";
+const LOG_REQUEST = "abyssalSeal.remoteControlLog";
 
 const isOwnGroup = (record: object, key: string): key is Group => Object.prototype.hasOwnProperty.call(record, key);
 
