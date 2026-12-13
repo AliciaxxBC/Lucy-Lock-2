@@ -1,16 +1,16 @@
 {
-  "name": "divine-padlock",
-  "version": "1.26.0",
+  "name": "abyssal-seal",
+  "version": "1.26.1",
   "private": true,
-  "description": "Divine Padlock — a Bondage Club mod adding the Divine Padlock (a self-restoring, keyholder-only padlock) and remote appearance control.",
-  "author": "Stro0dle",
-  "homepage": "https://github.com/Stro0dle/divine-padlock",
+  "description": "Abyssal Seal — a self-restoring, keyholder-controlled padlock and remote appearance tools for Bondage Club.",
+  "author": "AliciaxxBC",
+  "homepage": "https://github.com/AliciaxxBC/Lucy-Lock-2",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Stro0dle/divine-padlock.git"
+    "url": "git+https://github.com/AliciaxxBC/Lucy-Lock-2.git"
   },
   "bugs": {
-    "url": "https://github.com/Stro0dle/divine-padlock/issues"
+    "url": "https://github.com/AliciaxxBC/Lucy-Lock-2/issues"
   },
   "main": "src/index.ts",
   "type": "module",
@@ -26,7 +26,9 @@
   },
   "keywords": [
     "bondage-club",
-    "mod"
+    "mod",
+    "violentmonkey",
+    "userscript"
   ],
   "license": "GPL-3.0-or-later",
   "devDependencies": {

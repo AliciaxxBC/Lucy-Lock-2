@@ -46,6 +46,13 @@ jobs:
             build dev dev
             cp -r build/dev/dist site/dev
           fi
+      - name: Upload standalone userscript artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: abyssal-seal-userscript
+          path: site/abyssal-seal.user.js
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
