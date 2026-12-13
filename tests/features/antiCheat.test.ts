@@ -48,12 +48,13 @@ const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
 const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
 const ungarbledBox = { label: "ShowUngarbledMessages", check: () => true, disabled: (disable: boolean) => disable };
+const socketEmit = vi.fn();
 
 beforeAll(() => {
     Object.assign(globalThis, {
         PreferenceSubscreenImmersionCheckboxes: [ungarbledBox],
         Player: player,
-        ServerSocket: { emit: vi.fn() },
+        ServerSocket: { emit: socketEmit },
         ServerPlayerIsInChatRoom: () => true,
         InventoryGet: (_c: unknown, group: string) => ({ Asset: { Name: "Previous" }, group }),
         InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
@@ -68,7 +69,10 @@ beforeAll(() => {
 describe("shared ModSDK game-function hooks", () => {
     it("registers the direct socket guard as a ModSDK hook instead of replacing emit", () => {
         expect(hooks.has("ServerSocket.emit")).toBe(true);
-        expect(typeof (globalThis as any).ServerSocket.emit).toBe("function");
+        expect((globalThis as any).ServerSocket.emit).toBe(socketEmit);
+        const next = vi.fn(() => "next-result");
+        expect(hooks.get("ServerSocket.emit")!(["OtherEvent", {}], next)).toBe("next-result");
+        expect(next).toHaveBeenCalledOnce();
     });
 });
 
