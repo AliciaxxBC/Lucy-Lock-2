@@ -110,10 +110,11 @@ export function registerInspectScreen(): void {
     });
 
     // Clicking our padlock in the item menu opens the inspect screen.
-    hook("DialogExtendItem", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    hook("DialogExtendItem", HookPriority.TOP, (args, next) => {
         const [, sourceItem] = args;
-        if (opensInspectScreen(sourceItem, CharacterGetCurrent())) {
-            void inspectPadlock();
+        const target = CharacterGetCurrent();
+        if (isAbyssalSealLock(sourceItem, target)) {
+            if (opensInspectScreen(sourceItem, target)) void inspectPadlock();
             return;
         }
         return next(args);
@@ -121,11 +122,11 @@ export function registerInspectScreen(): void {
 
     // Fallback for BC's base-lock screen; since R134 `...DrawHook` is captured by reference, so hook `...Draw`.
     for (const lock of BASE_LOCKS) {
-        hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.ADD_BEHAVIOR, (args, next) => {
+        hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.TOP, (args, next) => {
             const C = CharacterGetCurrent();
             const item = C?.FocusGroup ? InventoryGet(C, C.FocusGroup.Name) : null;
-            if (opensInspectScreen(item, C)) {
-                void inspectPadlock();
+            if (isAbyssalSealLock(item, C)) {
+                if (opensInspectScreen(item, C)) void inspectPadlock();
                 return;
             }
             return next(args);
