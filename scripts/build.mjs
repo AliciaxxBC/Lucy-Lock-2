@@ -16,7 +16,7 @@ if (releaseNotes.version !== pkg.version) {
 }
 
 const repository = "https://github.com/AliciaxxBC/Lucy-Lock-2";
-const userscriptUrl = "https://aliciaxxbc.github.io/Lucy-Lock-2/abyssal-seal.user.js";
+const userscriptUrl = "https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js";
 
 fs.rmSync("dist", { recursive: true, force: true });
 fs.mkdirSync("dist");
