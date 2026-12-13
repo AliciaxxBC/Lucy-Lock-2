@@ -9,7 +9,7 @@ import { announceConfigChangeBy } from "@/features/padlock/announce";
 import { PadlockUpdateDto } from "@/features/padlock/dto";
 import { runInternal } from "@/features/padlock/guards";
 import { eventLogFor } from "@/features/padlock/keyholders";
-import { lockedBy } from "@/features/padlock/marker";
+import { hasBaseLock, isMarked, lockedBy } from "@/features/padlock/marker";
 import { getPadlockSettings, playerLocks } from "@/features/padlock/registry";
 import { askSoleKeyConsent } from "@/features/padlock/soleKey";
 import { t } from "@/i18n";
@@ -83,7 +83,8 @@ export function pendingPadlockSettings(target: Character, group: Group): Padlock
 export function openPadlockDraft(target: Character, group: Group): boolean {
     const storage = target.AbyssalSeal;
     const item = InventoryGet(target, group);
-    if (!isRemoteTarget(target) || !storage || !item || Number(item.Property?.LockMemberNumber) !== Player.MemberNumber) return false;
+    if (!isRemoteTarget(target) || !storage || !item || !isMarked(item) || !hasBaseLock(item) ||
+        Number(item.Property?.LockMemberNumber) !== Player.MemberNumber) return false;
     const current = pending.get(group);
     let entry = current?.draft ? current.settings : undefined;
     if (!entry || entry.item.name !== item.Asset.Name) {
