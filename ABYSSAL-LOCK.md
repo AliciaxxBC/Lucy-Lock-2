@@ -14,7 +14,7 @@ Abyssal Seal adds a special padlock to Bondage Club. A wearer can allow other pl
 4. Open **Preferences → Extensions → Abyssal Seal**.
 5. In the padlock access section, enable **Padlocks allowed** before another player tries to put one on you.
 
-FUSAM is not required. The userscript contains the bundled addon code and dependencies.
+FUSAM is not required. The short userscript loader fetches the compiled Abyssal Seal runtime bundle from the repository when Bondage Club loads.
 
 Abyssal Seal and Divine Padlock now have separate identifiers and can be installed together. Keep only one copy of Abyssal Seal enabled; an older Abyssal Seal loader should be replaced by the current one.
 
@@ -75,7 +75,9 @@ Remote requests, padlock configuration updates, combination verification and con
 
 ## 7. Compatibility identifiers
 
-Abyssal Seal now uses its own userscript namespace, Mod SDK registration name, ExtensionSettings key, public player snapshot property, lock asset (`AbyssalSealLock`), item marker, permanent-strict marker, chat/sync packet names, screen names, profile button ID, command tags and `as-*` CSS classes. The base lock behavior still uses Bondage Club's built-in exclusive lock type; that is a game lock type, not a shared addon identity.\n\n**Existing locks:** older Abyssal Seal releases reused Divine Padlock's asset, marker and storage identifiers. Those legacy locks cannot be safely distinguished from genuine Divine Padlocks when both addons are present. Do not auto-migrate them. Remove and reapply old Abyssal Seal locks using the new asset. Existing Divine Padlocks and their data are left untouched.
+Abyssal Seal now uses its own userscript namespace, Mod SDK registration name, ExtensionSettings key, public player snapshot property, lock asset (`AbyssalSealLock`), item marker, permanent-strict marker, chat/sync packet names, screen names, profile button ID, command tags and `as-*` CSS classes. The base lock behavior still uses Bondage Club's built-in exclusive lock type; that is a game lock type, not a shared addon identity.
+
+**Existing locks:** older Abyssal Seal releases reused Divine Padlock's asset, marker and storage identifiers. Those legacy locks cannot be safely distinguished from genuine Divine Padlocks when both addons are present. Do not auto-migrate them. Remove any old Abyssal Seal lock before using both addons together, then reapply it with the new Abyssal Seal asset. If a legacy lock is left worn, Divine Padlock may recognise it as its own because the old identity was shared. Genuine Divine Padlocks and their data are left untouched.
 
 ## Project links
 
