@@ -36,7 +36,7 @@ function strictValue(state: StrictState): string {
     return state.strictPermanent ? t("settings.padlock.strict_permanent_short") : t("common.on");
 }
 
-/** Another player's strict mode and /rdress; rebuilt when their snapshot changes. */
+/** Another player's strict mode and /asealremote; rebuilt when their snapshot changes. */
 export class StrictRemoteScreen extends Screen {
     public constructor(private readonly member: number, private readonly back: () => void) {
         super();
@@ -205,7 +205,7 @@ export class StrictRemoteScreen extends Screen {
         ]);
     }
 
-    /** The owner changes them all; whoever locked strict mode, only the /rdress undo. */
+    /** The owner changes them all; whoever locked strict mode, only the /asealremote undo. */
     private loadSettingsPage(page: HTMLElement): void {
         const watched = this.watch();
         if (!watched) return;

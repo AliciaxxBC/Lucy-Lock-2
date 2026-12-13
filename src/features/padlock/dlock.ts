@@ -1,4 +1,4 @@
-/** /dlock: Divine Padlock on every free lockable item. */
+/** /abyssal: Abyssal Seal on every free lockable item. */
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
@@ -29,14 +29,14 @@ function lockAll(query: string): void {
     });
     if (target.IsPlayer()) saveStorage();
     // BC drops the marker on items the sender could not add: the packet still registers them.
-    else if (target.UltimatePadlock) sendPutPadlocks(target, items.map(groupOf));
+    else if (target.AbyssalSeal) sendPutPadlocks(target, items.map(groupOf));
     ChatRoomCharacterUpdate(target);
     sendAction(t("room.dlock", { name: nickname(Player), target: nickname(target), count: items.length }));
 }
 
 export function registerLockAllCommand(): void {
     CommandCombine({
-        Tag: "dlock",
+        Tag: "abyssal",
         get Description() {
             return t("dlock.command_description");
         },

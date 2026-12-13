@@ -18,6 +18,7 @@ if (!loaderCode.startsWith("// ==UserScript==") || headerEnd < 0) {
 const header = headerEnd >= 0 ? loaderCode.slice(0, headerEnd + endMarker.length) : "";
 const requiredHeader = [
     "// @name         Abyssal Seal",
+    "// @namespace    https://github.com/AliciaxxBC/Abyssal-Seal",
     "// @version      " + packageData.version,
     "// @run-at       document-end",
     "// @inject-into  page",
@@ -35,6 +36,22 @@ if (!loaderCode.includes("https://cdn.jsdelivr.net/gh/AliciaxxBC/Lucy-Lock-2@mai
 if (!loaderCode.includes("attempt < 5")) errors.push("loader retry logic is missing");
 if (!standaloneCode.includes("Bondage Club not detected!")) errors.push("standalone runtime guard is missing");
 if (!standaloneCode.includes(bundleCode.trim())) errors.push("standalone fallback does not contain the generated bundle");
+
+const requiredIdentity = [
+    "ABYSSAL_SEAL",
+    "AbyssalSealLock",
+    "AbyssalSeal",
+    "AbyssalSealPacket",
+    "abyssalSeal:syncStorage",
+    "InspectAbyssalSeal",
+    "AbyssalSealStrictRemote",
+    "abyssal-seal-sdk-styles",
+    "as-"
+];
+for (const item of requiredIdentity) if (!bundleCode.includes(item)) errors.push("runtime bundle is missing isolated identifier: " + item);
+for (const item of ["ULTIMATE_PADLOCK", "UltimatePadlock", "up-"]) {
+    if (bundleCode.includes(item)) errors.push("runtime bundle still contains shared Divine Padlock identifier: " + item);
+}
 
 const downloadDoc = fs.readFileSync("DOWNLOAD.md", "utf8");
 if (!downloadDoc.includes("Latest version:** " + packageData.version)) errors.push("DOWNLOAD.md version does not match package.json");

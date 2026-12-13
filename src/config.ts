@@ -4,8 +4,8 @@ declare const __MOD_VERSION__: string | undefined;
 
 export const MOD_NAME = "Abyssal Seal";
 
-/** Storage key, packet channel and SDK name. Changing it breaks compatibility with older clients. */
-export const MOD_KEY = "ULTIMATE_PADLOCK";
+/** Abyssal Seal-only storage key and packet channel. Never reuse Divine Padlock identifiers. */
+export const MOD_KEY = "ABYSSAL_SEAL";
 
 /** Injected at build time from package.json. */
 export const MOD_VERSION: string = typeof __MOD_VERSION__ === "string" ? __MOD_VERSION__ : "0.0.0-dev";
@@ -17,14 +17,14 @@ export const MOD_REPOSITORY_URL: string | null = "https://github.com/AliciaxxBC/
 export const TELEMETRY_URL: string | null = null;
 
 /** Custom lock asset in the `ItemMisc` group. */
-export const PADLOCK_ASSET_NAME = "UltimatePadlock";
+export const PADLOCK_ASSET_NAME = "AbyssalSealLock";
 
-export const INSPECT_SCREEN_NAME = "InspectUltimatePadlock";
+export const INSPECT_SCREEN_NAME = "InspectAbyssalSeal";
 
-export const STRICT_REMOTE_SCREEN_NAME = "UltimatePadlockStrictRemote";
+export const STRICT_REMOTE_SCREEN_NAME = "AbyssalSealStrictRemote";
 
 /** `OnlineSharedSettings` key marking permanent strict mode. */
-export const STRICT_MARK_KEY = "UltimatePadlockStrict";
+export const STRICT_MARK_KEY = "AbyssalSealStrict";
 
 /** Milliseconds. */
 export const TIMING = {
@@ -78,8 +78,8 @@ export const BLOCKED_CHEAT_COMMANDS: readonly string[] = [
     "/resetdifficulty", "/safeworditem", "/solidity", "/unlock", "/untie",
     "/free", "/unrestrain", "/unbind", "/strip", "/bcc", "/cheat", "/escape",
     "/removelocks", "/unlockall", "/releaseall", "/leaveroom", "/forceleave",
-    "/hint", "/lock", "/rdress", "/setdevious", "/sfchaste", "/shock", "/sleep",
-    "/spin", "/strict", "/trsee", "/vibe", "/vrsee", "/weaken", "/wheel", "/restrain", "/pet"
+    "/hint", "/lock", "/asealremote", "/setdevious", "/sfchaste", "/shock", "/sleep",
+    "/spin", "/asealstrict", "/trsee", "/vibe", "/vrsee", "/weaken", "/wheel", "/restrain", "/pet"
 ];
 
 /** Cosmetic groups other mods animate (BCAR ears, tail, wings); never padlocked, so not a wardrobe bypass. */

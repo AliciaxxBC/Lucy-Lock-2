@@ -9,8 +9,8 @@ import { modStorage, saveStorage } from "@/storage";
 import { playerSettingsLocked } from "./ownerSettings";
 import { relationshipWithPlayer } from "./relations";
 
-const REQUEST = "antiDeaf";
-const ANSWER_PACKET = "antiDeafAnswer";
+const REQUEST = "abyssalSeal.antiDeaf";
+const ANSWER_PACKET = "abyssalSeal.antiDeafAnswer";
 /** The popup closes earlier, so a late accept never lands after the requester gave up. */
 const ANSWER_MS = 90_000;
 const POPUP_MS = ANSWER_MS - 10_000;

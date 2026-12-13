@@ -73,7 +73,7 @@ export async function checkPlayerCombination(sender: number, group: Group, value
 }
 
 /** `combinationResults`: checks already done for this packet; checked here when absent. */
-/** `sender` is a member number when they are not in the room (/rdress from elsewhere). */
+/** `sender` is a member number when they are not in the room (/asealremote from elsewhere). */
 export async function validatePlayerUpdate(
     sender: Character | number,
     update: PadlockUpdate,
@@ -213,7 +213,7 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
 }
 
 /** No new combination: reuses `inheritFrom`'s if authorized there. `consent`: groups awaiting sole-key consent. */
-/** `sender` is a member number when they are not in the room (/rdress from elsewhere). */
+/** `sender` is a member number when they are not in the room (/asealremote from elsewhere). */
 export async function syncPlayerPadlocks(
     sender: Character | number,
     groups: readonly Group[],

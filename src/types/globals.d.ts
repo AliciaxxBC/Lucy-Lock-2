@@ -8,10 +8,10 @@ declare module "*.png" {
 
 interface Character {
     /** Public snapshot received from this character. */
-    UltimatePadlock?: import("../core/types").ModStorage
+    AbyssalSeal?: import("../core/types").ModStorage
 }
 
 interface ItemProperties {
-    /** Divine Padlock marker; our hooks keep it through bundles. */
-    UltimatePadlock?: boolean
+    /** Abyssal Seal marker; our hooks keep it through bundles. */
+    AbyssalSeal?: boolean
 }

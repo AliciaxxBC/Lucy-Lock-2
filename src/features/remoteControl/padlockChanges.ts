@@ -20,7 +20,7 @@ import { remoteControlState } from "./state";
 
 type Group = AssetGroupItemName;
 
-/** Sent to the wearer with the /rdress changes, per padlock. */
+/** Sent to the wearer with the /asealremote changes, per padlock. */
 export interface RemotePadlockChange {
     update?: PadlockUpdate
     /** Combination that opens it. */
@@ -44,15 +44,15 @@ interface Pending {
 }
 
 /**
- * /rdress: padlock changes wait for the outfit and go with it in the same beep,
+ * /asealremote: padlock changes wait for the outfit and go with it in the same beep,
  * so they reach another room and apply once the new padlocks exist.
  */
 const pending = new Map<Group, Pending>();
 /** A group is either in `pending` or in one sync, so the order they apply in does not matter. */
 let syncs: RemotePadlockSync[] = [];
 
-const VERIFY_REQUEST = "remoteControlVerify";
-const LOG_REQUEST = "remoteControlLog";
+const VERIFY_REQUEST = "abyssalSeal.remoteControlVerify";
+const LOG_REQUEST = "abyssalSeal.remoteControlLog";
 
 const isOwnGroup = (record: object, key: string): key is Group => Object.prototype.hasOwnProperty.call(record, key);
 
@@ -60,7 +60,7 @@ export function isRemoteTarget(target: Character): boolean {
     return remoteControlState.interacting && remoteControlState.padlockChanges && target === remoteControlState.target;
 }
 
-/** Sync and log also go through /rdress (wearer on a recent version). */
+/** Sync and log also go through /asealremote (wearer on a recent version). */
 export function hasRemoteSync(target: Character): boolean {
     return isRemoteTarget(target) && remoteControlState.padlockSync;
 }
@@ -81,7 +81,7 @@ export function pendingPadlockSettings(target: Character, group: Group): Padlock
 
 /** Default settings for a padlock put on during this session; false if it is not ours. */
 export function openPadlockDraft(target: Character, group: Group): boolean {
-    const storage = target.UltimatePadlock;
+    const storage = target.AbyssalSeal;
     const item = InventoryGet(target, group);
     if (!isRemoteTarget(target) || !storage || !item || Number(item.Property?.LockMemberNumber) !== Player.MemberNumber) return false;
     const current = pending.get(group);
@@ -120,7 +120,7 @@ export function queuePadlockUpdate(target: Character, group: Group, edited: Padl
     };
     pending.set(group, { draft: current?.draft, settings: shown, change: { update: merged } });
     leaveSyncs(group);
-    const locks = target.UltimatePadlock?.padlock.locks;
+    const locks = target.AbyssalSeal?.padlock.locks;
     if (current?.draft && locks) locks[group] = shown;
 }
 
@@ -129,7 +129,7 @@ export function queuePadlockSync(target: Character, groups: Group[], update: Pad
     const pendingLock = inheritFrom ? pending.get(inheritFrom)?.change.update?.combinationToLock : undefined;
     if (!update.combinationToLock && pendingLock) update = { ...update, combinationToLock: pendingLock };
     const inherited = inheritFrom ? (pendingPadlockSettings(target, inheritFrom) ?? getPadlockSettings(target, inheritFrom))?.combination : undefined;
-    const locks = target.UltimatePadlock?.padlock.locks;
+    const locks = target.AbyssalSeal?.padlock.locks;
     for (const group of groups) {
         leaveSyncs(group);
         const current = pending.get(group);
@@ -163,7 +163,7 @@ export interface RemotePadlockChanges {
 
 /** Empties the queue; `undefined` when there is nothing to send. */
 export function takePadlockChanges(target: Character | null): RemotePadlockChanges | undefined {
-    const locks = target?.UltimatePadlock?.padlock.locks;
+    const locks = target?.AbyssalSeal?.padlock.locks;
     const changes: Partial<Record<Group, RemotePadlockChange>> = {};
     const queuedSyncs = syncs;
     syncs = [];
@@ -181,7 +181,7 @@ export function takePadlockChanges(target: Character | null): RemotePadlockChang
     return { changes: any ? changes : undefined, syncs: queuedSyncs.length > 0 ? queuedSyncs : undefined };
 }
 
-/** Through the /rdress beep: works from another room. */
+/** Through the /asealremote beep: works from another room. */
 export async function verifyRemoteCombination(target: Character, group: Group, combination: string): Promise<CombinationCheck | "error"> {
     if (typeof target.MemberNumber !== "number") return "error";
     const response = await request<{ result?: unknown }>(VERIFY_REQUEST, { target: target.MemberNumber, transport: "beep", data: { group, combination } });
@@ -189,14 +189,14 @@ export async function verifyRemoteCombination(target: Character, group: Group, c
     return result === "ok" || result === "wrong" || result === "blocked" || result === "none" ? result : "error";
 }
 
-/** Through the /rdress beep: works from another room. `null` on no answer or refusal. */
+/** Through the /asealremote beep: works from another room. `null` on no answer or refusal. */
 export async function fetchRemoteEventLog(target: Character): Promise<PadlockEvent[] | null> {
     if (typeof target.MemberNumber !== "number") return null;
     const response = await request<{ log?: unknown }>(LOG_REQUEST, { target: target.MemberNumber, transport: "beep", data: {} });
     return response.ok ? sanitizeEventLog(response.data?.log) : null;
 }
 
-/** Wearer side: only a member connected through /rdress may check combinations or read the log this way. */
+/** Wearer side: only a member connected through /asealremote may check combinations or read the log this way. */
 export function registerPadlockChangeRequests(isController: (member: number) => boolean): void {
     onRequest<{ group?: unknown; combination?: unknown }>(VERIFY_REQUEST, null, async (data, sender) => {
         const group = data?.group;

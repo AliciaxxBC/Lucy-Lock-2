@@ -11,8 +11,8 @@ import { logPadlockEvent } from "./eventLog";
 import { holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
 import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
 
-const STRICT_REQUEST = "strictControl";
-const ANSWER_PACKET = "strictAnswer";
+const STRICT_REQUEST = "abyssalSeal.strictControl";
+const ANSWER_PACKET = "abyssalSeal.strictAnswer";
 /** The popup closes earlier, so a late accept never lands after the requester gave up. */
 const ANSWER_MS = 90_000;
 const POPUP_MS = ANSWER_MS - 10_000;
@@ -321,7 +321,7 @@ export function registerStrictControl(): void {
     registerAnswers();
     markPermanentStrict();
     CommandCombine({
-        Tag: "strict",
+        Tag: "asealstrict",
         get Description() {
             return t("strict_control.command_description");
         },

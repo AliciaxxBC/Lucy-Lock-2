@@ -11,7 +11,7 @@ import { getPadlockSettings, playerLocks } from "./registry";
 type Group = AssetGroupItemName;
 type Answer = SoleKeyAnswerMessage["answer"];
 
-const PACKET = "soleKeyAnswer";
+const PACKET = "abyssalSeal.soleKeyAnswer";
 
 /** Senders with a request on screen. */
 const open = new Set<number>();

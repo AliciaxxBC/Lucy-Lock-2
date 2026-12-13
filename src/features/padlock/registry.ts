@@ -38,7 +38,7 @@ export function getPadlockSettings(target: Character | null | undefined, group: 
 }
 
 /** Marker, or a base lock matching a known entry. */
-export function isUltimatePadlock(item: Item | null | undefined, target?: Character | null): boolean {
+export function isAbyssalSealLock(item: Item | null | undefined, target?: Character | null): boolean {
     if (!item) return false;
     if (isMarked(item)) return true;
     if (!target || !hasBaseLock(item)) return false;

@@ -12,6 +12,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.26.3",
+        changes: [
+            "Abyssal Seal now has independent storage, lock asset, item marker and player sync data; Divine Padlock data is left untouched.",
+            "All private chat/sync messages, settings identifiers, game screens, profile button, commands and CSS classes use the Abyssal Seal namespace.",
+            "Divine Padlock and Abyssal Seal can now run together. Legacy Abyssal Seal locks must be removed and reapplied with the new asset."
+        ]
+    },
+    {
         version: "1.26.1",
         changes: [
             "Standalone Violentmonkey and Tampermonkey userscript; FUSAM is not required.",

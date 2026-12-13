@@ -1,4 +1,4 @@
-/** Own data: compressed in `Player.ExtensionSettings[MOD_KEY]`. Others: public snapshot on `Character.UltimatePadlock`. */
+/** Own data: compressed in `Player.ExtensionSettings[MOD_KEY]`. Others: public snapshot on `Character.AbyssalSeal`. */
 import { MOD_KEY, MOD_VERSION, STRICT_MARK_KEY } from "@/config";
 import { sanitizeAttemptState } from "@/core/combination";
 import { sanitizeEventLog } from "@/core/eventLog";
@@ -15,7 +15,7 @@ import { debounce, hook, HookPriority } from "@/utils/hooks";
 import { logger } from "@/sdk/log";
 import { onPacket, sendPacket } from "@/sdk/messaging";
 
-const SYNC_PACKET = "syncStorage";
+const SYNC_PACKET = "abyssalSeal:syncStorage";
 
 export let modStorage: ModStorage = createDefaultStorage(MOD_VERSION);
 
@@ -29,7 +29,7 @@ export function onRemoteStorage(listener: RemoteStorageListener): void {
 /** Own storage for the player, received snapshot for others. */
 export function storageOf(target: Character | null | undefined): ModStorage | null {
     if (!target) return null;
-    return target.IsPlayer() ? modStorage : target.UltimatePadlock ?? null;
+    return target.IsPlayer() ? modStorage : target.AbyssalSeal ?? null;
 }
 
 let unreadableSave = false;
@@ -193,8 +193,8 @@ export function loadStorage(): void {
         const storage = sanitizeRemoteStorage(data?.storage);
         if (!storage || !sender || sender.IsPlayer()) return;
         // First contact: reply with our snapshot.
-        if (!sender.UltimatePadlock) sendSnapshot(sender.MemberNumber);
-        sender.UltimatePadlock = storage;
+        if (!sender.AbyssalSeal) sendSnapshot(sender.MemberNumber);
+        sender.AbyssalSeal = storage;
         for (const listener of remoteStorageListeners) listener(sender);
     });
 

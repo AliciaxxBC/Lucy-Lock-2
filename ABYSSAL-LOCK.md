@@ -1,7 +1,7 @@
 # Abyssal Lock — Abyssal Seal guide
 
 **Mod:** Abyssal Seal  
-**Userscript version documented:** 1.26.1  
+**Userscript version documented:** 1.26.3  
 **Game:** Bondage Club
 
 Abyssal Seal adds a special padlock to Bondage Club. A wearer can allow other players to use it, choose who holds the key, configure how it opens, and enable additional local protections. The lock is designed to restore itself if it is removed without a valid unlock.
@@ -14,9 +14,9 @@ Abyssal Seal adds a special padlock to Bondage Club. A wearer can allow other pl
 4. Open **Preferences → Extensions → Abyssal Seal**.
 5. In the padlock access section, enable **Padlocks allowed** before another player tries to put one on you.
 
-FUSAM is not required. The userscript contains the bundled addon code and dependencies.
+FUSAM is not required. The short userscript loader fetches the compiled Abyssal Seal runtime bundle from the repository when Bondage Club loads.
 
-Only install one copy. Remove or disable any old Divine Padlock userscript/loader or duplicate Abyssal Seal installation before using this one.
+Abyssal Seal and Divine Padlock now have separate identifiers and can be installed together. Keep only one copy of Abyssal Seal enabled; an older Abyssal Seal loader should be replaced by the current one.
 
 ## 2. Put on an Abyssal Seal
 
@@ -58,7 +58,8 @@ The wearer can configure their own settings unless a setting is locked by the pa
 - **Profiles and sync:** save a padlock configuration and copy settings to other padlocks.
 - **Event log:** inspect recorded lock, unlock, configuration and supported blocked-attempt events.
 - **Keyholder alerts:** a player who placed a padlock may receive a notice if it disappears without a matching unlock record, with a relock action where supported.
-- **Remote wardrobe:** allowed players can use /rdress <member number> to request remote appearance control from another room.
+- **Remote wardrobe:** allowed players can use /asealremote <member number> to request remote appearance control from another room.
+- **Commands:** `/abyssal <member number or name>` applies Abyssal Seals to every free lockable item; `/asealstrict <member number> on|off|lock|unlock|permanent|unpermanent` manages strict mode; `/asealremote <member number>` requests remote appearance control; `/help abyssal` lists Abyssal Seal commands.
 
 Remote requests, padlock configuration updates, combination verification and consent prompts use Bondage Club's addon messaging. The relevant players need a compatible Abyssal Seal installation running for these cross-player features to work.
 
@@ -68,13 +69,15 @@ Remote requests, padlock configuration updates, combination verification and con
 - **Both players need the mod for remote operations:** if a keyholder's request, update, combination check or consent prompt times out, check that both players have Abyssal Seal enabled and are using compatible versions.
 - **Keep the script enabled:** turning off or removing the userscript while wearing a lock can prevent local restoration and messaging. Keyholder alerts may report that the mod stopped responding, but they cannot force a browser to run it.
 - **Game updates can break hooks:** Bondage Club updates may rename or change game functions. If the addon stops loading after a game update, check the repository's issues and release notes before relying on the lock.
-- **Avoid duplicate installs:** do not run the old Divine Padlock script, a legacy loader and Abyssal Seal simultaneously. Duplicate hooks can conflict.
+- **Avoid duplicate installs:** run only one copy of Abyssal Seal. Divine Padlock can remain enabled alongside it.
 - **Extension settings missing:** confirm that the current page is on a supported Bondage Club domain, Violentmonkey shows Abyssal Seal as enabled, and the page was reloaded after installation. On Chromium browsers, ensure the browser's userscript permission is enabled.
 - **In-game verification:** automated type checks and smoke tests can verify the built script and Mod SDK registration, but they cannot simulate all Bondage Club menus, other players, or real lock/unlock flows. Test with consenting accounts before relying on a configuration.
 
 ## 7. Compatibility identifiers
 
-The visible name is **Abyssal Seal**. The existing internal storage key and registered asset identifier have been preserved for compatibility with the current project data. Do not install Abyssal Seal alongside the original Divine Padlock or another copy using those identifiers.
+Abyssal Seal now uses its own userscript namespace, Mod SDK registration name, ExtensionSettings key, public player snapshot property, lock asset (`AbyssalSealLock`), item marker, permanent-strict marker, chat/sync packet names, screen names, profile button ID, command tags and `as-*` CSS classes. The base lock behavior still uses Bondage Club's built-in exclusive lock type; that is a game lock type, not a shared addon identity.
+
+**Existing locks:** older Abyssal Seal releases reused Divine Padlock's asset, marker and storage identifiers. Those legacy locks cannot be safely distinguished from genuine Divine Padlocks when both addons are present. Do not auto-migrate them. Remove any old Abyssal Seal lock before using both addons together, then reapply it with the new Abyssal Seal asset. If a legacy lock is left worn, Divine Padlock may recognise it as its own because the old identity was shared. Genuine Divine Padlocks and their data are left untouched.
 
 ## Project links
 

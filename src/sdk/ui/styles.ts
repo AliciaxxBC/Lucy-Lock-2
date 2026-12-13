@@ -1,6 +1,6 @@
 /** No backdrop-filter over BC's canvas (repaints every frame); real blur only on modal and toasts. */
 
-const STYLE_ID = "up-sdk-styles";
+const STYLE_ID = "abyssal-seal-sdk-styles";
 
 const CSS = `
 :root {

@@ -1,18 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeBeep, decodePacket, encodeBeep, encodePacket, KeyedQueue, PACKET_TAG, PendingRequests, parseRequestEnvelope } from "@/sdk/protocol";
 
-const KEY = "ULTIMATE_PADLOCK";
+const KEY = "ABYSSAL_SEAL";
 
 describe("packets", () => {
     it("round-trips a packet through the hidden chat message", () => {
-        const message = encodePacket(KEY, { name: "putPadlock", data: { groupName: "ItemArms" } }, 42);
+        const message = encodePacket(KEY, { name: "abyssalSeal.putPadlock", data: { groupName: "ItemArms" } }, 42);
         expect(message).toMatchObject({ Type: "Hidden", Content: KEY, Target: 42 });
         expect(Array.isArray(message.Dictionary)).toBe(true);
-        expect(decodePacket(KEY, message)).toEqual({ name: "putPadlock", data: { groupName: "ItemArms" } });
+        expect(decodePacket(KEY, message)).toEqual({ name: "abyssalSeal.putPadlock", data: { groupName: "ItemArms" } });
+    });
+
+
+    it("does not decode packets from the old Divine Padlock channel", () => {
+        const message = encodePacket(KEY, { name: "abyssalSeal.putPadlock" });
+        expect(decodePacket("ULTIMATE_PADLOCK", message)).toBeNull();
+        expect(PACKET_TAG).toBe("AbyssalSealPacket");
     });
 
     it("omits Target for room-wide packets", () => {
-        expect("Target" in encodePacket(KEY, { name: "sync" })).toBe(false);
+        expect("Target" in encodePacket(KEY, { name: "abyssalSeal.sync" })).toBe(false);
     });
 
     it("ignores other mods, visible messages and malformed dictionaries", () => {

@@ -27,7 +27,7 @@ export function registerStrictRemote(): void {
     const screen = window as unknown as Record<string, unknown>;
     screen[`${STRICT_REMOTE_SCREEN_NAME}Background`] = "Sheet";
     screen[`${STRICT_REMOTE_SCREEN_NAME}Load`] = () => {
-        if (member === null || !findCharacter(member)?.UltimatePadlock) {
+        if (member === null || !findCharacter(member)?.AbyssalSeal) {
             backToProfile();
             return;
         }
@@ -73,7 +73,7 @@ export function registerStrictRemote(): void {
     });
 }
 
-const BUTTON_ID = "divine-padlock-strict";
+const BUTTON_ID = "abyssal-seal-strict";
 const CANVAS_BUTTON = [160, 60, 60] as const;
 
 const sheetIsDom = () => !!document.getElementById("information-sheet-screen");
@@ -81,7 +81,7 @@ const sheetIsDom = () => !!document.getElementById("information-sheet-screen");
 /** The profile shown, if it is another player with the mod. */
 function sheetTarget(): Character | null {
     const C = InformationSheetSelection as Character | null;
-    return C && !C.IsPlayer() && typeof C.MemberNumber === "number" && C.UltimatePadlock ? C : null;
+    return C && !C.IsPlayer() && typeof C.MemberNumber === "number" && C.AbyssalSeal ? C : null;
 }
 
 function openFor(C: Character): void {

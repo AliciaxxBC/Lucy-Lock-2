@@ -2,7 +2,7 @@ import { INSPECT_SCREEN_NAME, MOD_NAME, TIMING } from "@/config";
 import { BASE_LOCKS } from "@/core/roles";
 import { PadlockEditorScreen } from "@/ui/screens/PadlockEditorScreen";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
-import { getPadlockSettings, isUltimatePadlock } from "./registry";
+import { getPadlockSettings, isAbyssalSealLock } from "./registry";
 import { sendPutPadlock } from "./network";
 import { markRemoteLocks } from "./integration";
 import { logger } from "@/sdk/log";
@@ -52,10 +52,10 @@ export async function inspectPadlock(): Promise<void> {
             }
             found = true;
         }
-        if (!found && !target.IsPlayer() && target.UltimatePadlock) {
+        if (!found && !target.IsPlayer() && target.AbyssalSeal) {
             // We just locked it ourselves: remind the wearer in case the first packet was lost.
             const item = InventoryGet(target, group);
-            if (item && isUltimatePadlock(item, target) && item.Property?.LockMemberNumber === Player.MemberNumber) {
+            if (item && isAbyssalSealLock(item, target) && item.Property?.LockMemberNumber === Player.MemberNumber) {
                 sendPutPadlock(target, group);
             }
             found = await waitForSettings(target, group, TIMING.padlockDataTimeout);
@@ -76,7 +76,7 @@ export async function inspectPadlock(): Promise<void> {
 }
 
 export function opensInspectScreen(item: Item | null | undefined, target: Character | null | undefined): boolean {
-    return !!item && !!target && isUltimatePadlock(item, target) && (target.IsPlayer() || !!target.UltimatePadlock);
+    return !!item && !!target && isAbyssalSealLock(item, target) && (target.IsPlayer() || !!target.AbyssalSeal);
 }
 
 export function registerInspectScreen(): void {

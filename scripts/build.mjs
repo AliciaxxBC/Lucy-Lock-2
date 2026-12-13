@@ -16,6 +16,7 @@ if (releaseNotes.version !== pkg.version) {
 }
 
 const repository = "https://github.com/AliciaxxBC/Lucy-Lock-2";
+const namespace = "https://github.com/AliciaxxBC/Abyssal-Seal";
 const userscriptUrl = "https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js";
 const bundleUrl = "https://cdn.jsdelivr.net/gh/AliciaxxBC/Lucy-Lock-2@main/bundle.js";
 
@@ -32,7 +33,7 @@ function createUserscriptHeader(scriptVersion) {
     return [
         "// ==UserScript==",
         "// @name         Abyssal Seal",
-        "// @namespace    " + repository,
+        "// @namespace    " + namespace,
         "// @version      " + scriptVersion,
         "// @description  Self-restoring, keyholder-controlled padlock and remote appearance tools for Bondage Club.",
         "// @author       AliciaxxBC",
@@ -91,6 +92,22 @@ try {
         bundle: true,
         sourcemap: true,
         minify: !isDev,
+        plugins: [{
+            name: "abyssal-seal-css-namespace",
+            setup(build) {
+                // The original Divine Padlock fork used the global `up-*` class prefix.
+                // Rewrite every TS source string at build time, preserving the UI exactly
+                // while ensuring the generated runtime owns an independent CSS namespace.
+                const sourceRoot = path.resolve("src") + path.sep;
+                build.onLoad({ filter: /\.ts$/ }, async (args) => {
+                    if (!args.path.startsWith(sourceRoot)) return null;
+                    return {
+                        contents: fs.readFileSync(args.path, "utf8").replaceAll("up-", "as-"),
+                        loader: "ts"
+                    };
+                });
+            }
+        }],
         keepNames: true,
         outfile: "./dist/bundle.js",
         loader: { ".ts": "ts", ".css": "text", ".png": "dataurl", ".svg": "dataurl", ".ttf": "dataurl" },

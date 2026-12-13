@@ -21,8 +21,8 @@ import { waitFor } from "@/sdk/async";
 
 type Group = AssetGroupItemName;
 
-const LOG_REQUEST = "padlockLog";
-const PING_REQUEST = "padlockPing";
+const LOG_REQUEST = "abyssalSeal.padlockLog";
+const PING_REQUEST = "abyssalSeal.padlockPing";
 
 /** How long a joining wearer's mod has to send its snapshot. */
 const SNAPSHOT_GRACE = 20_000;
@@ -92,9 +92,9 @@ function alertOnce(key: string, show: () => void): void {
     show();
 }
 
-/** Divine Padlock if accepted, else the saved base lock, else exclusive; `null` if none allowed. */
+/** Abyssal Seal if accepted, else the saved base lock, else exclusive; `null` if none allowed. */
 function relockLockName(wearer: Character, padlock: LedgerPadlock): string | null {
-    if (wearer.UltimatePadlock?.padlock.enabled && canPutPadlockOn(Player, wearer)) return PADLOCK_ASSET_NAME;
+    if (wearer.AbyssalSeal?.padlock.enabled && canPutPadlockOn(Player, wearer)) return PADLOCK_ASSET_NAME;
     const candidates: string[] = [];
     if (padlock.baseLock === BaseLock.OWNER && DialogCanUseOwnerLockOn(wearer)) candidates.push(BaseLock.OWNER);
     if (padlock.baseLock === BaseLock.LOVERS && DialogCanUseLoverLockOn(wearer)) candidates.push(BaseLock.LOVERS);
@@ -105,7 +105,7 @@ function relockLockName(wearer: Character, padlock: LedgerPadlock): string | nul
 
 /** Dropped from the saved look: the lock is applied afresh. */
 const LOCK_PROPERTIES = ["LockedBy", "LockMemberNumber", "LockPickSeed", "CombinationNumber", "Password", "Hint", "LockSet",
-    "RemoveTimer", "RemoveItem", "ShowTimer", "EnableRandomInput", "MemberNumberList", "MemberNumberListKeys", "UltimatePadlock"];
+    "RemoveTimer", "RemoveItem", "ShowTimer", "EnableRandomInput", "MemberNumberList", "MemberNumberListKeys", "AbyssalSeal"];
 
 function lookOf(item: Item): LedgerItemLook | undefined {
     const property = { ...(ItemPropertiesCompress(item) as Record<string, unknown>) };
@@ -177,7 +177,7 @@ function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock, set
     if (!lockName) return "not_allowed";
     InventoryLock(wearer, item, lockName as AssetLockType, Player);
     if (!InventoryGet(wearer, group)?.Property?.LockedBy) return "not_allowed";
-    if (lockName === PADLOCK_ASSET_NAME && !wearer.UltimatePadlock?.padlock.locks?.[group]) {
+    if (lockName === PADLOCK_ASSET_NAME && !wearer.AbyssalSeal?.padlock.locks?.[group]) {
         settings.push(restoreSettings(wearer, group, padlock));
     }
     return "sent";
@@ -304,7 +304,7 @@ async function checkMissing(wearer: Character, vanished: { group: Group; padlock
 
 function observe(wearer: Character): void {
     const memberNumber = wearer.MemberNumber;
-    const storage = wearer.UltimatePadlock;
+    const storage = wearer.AbyssalSeal;
     if (typeof memberNumber !== "number" || !storage) return;
     lastSnapshot.set(memberNumber, performance.now());
     missedPings.delete(memberNumber);
@@ -366,7 +366,7 @@ async function pingWearers(): Promise<void> {
     if (!ServerPlayerIsInChatRoom()) return;
     for (const wearer of ChatRoomCharacter ?? []) {
         const memberNumber = wearer.MemberNumber;
-        if (typeof memberNumber !== "number" || wearer.IsPlayer() || !wearer.UltimatePadlock) continue;
+        if (typeof memberNumber !== "number" || wearer.IsPlayer() || !wearer.AbyssalSeal) continue;
         if (placedPadlocks(memberNumber).length === 0) continue;
         const result = await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 });
         if (result.ok) {

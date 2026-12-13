@@ -56,7 +56,7 @@ export function forgetPendingPadlock(group: Group): void {
 }
 
 /**
- * Loads a /rdress outfit as the controller's own changes, never as the wearer's cheat attempt.
+ * Loads a /asealremote outfit as the controller's own changes, never as the wearer's cheat attempt.
  * Padlocked slots they have no key to stay as they are.
  */
 export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): void {
@@ -88,7 +88,7 @@ function acceptKeyholderChanges(controller: number): void {
     if (changed) saveStorage();
 }
 
-/** Padlocks added through /rdress belong to the controller if their role can put one; others come off. */
+/** Padlocks added through /asealremote belong to the controller if their role can put one; others come off. */
 function acceptRemotePadlocks(controller: number): void {
     if (!modStorage.padlock.enabled) return;
     const allowed = !restoreCooldown.active && canPutPadlock(modStorage.padlock.putMinimumRole, relationshipWithPlayer(controller));
@@ -260,7 +260,7 @@ export function checkPadlocks(source: Character | null, forceRestore = false, se
             }
 
             // Keyholders without the mod get the item put back, even with the right role.
-            const keyholderChange = source !== null && runsUltimatePadlock(source) &&
+            const keyholderChange = source !== null && runsAbyssalSeal(source) &&
                 hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
             if (keyholderChange) {
                 if (lockIntact) locks[group]!.item = getSavedItemData(current!);
@@ -317,8 +317,8 @@ export function checkPadlocks(source: Character | null, forceRestore = false, se
     }
 }
 
-function runsUltimatePadlock(character: Character): boolean {
-    return character.IsPlayer() || !!character.UltimatePadlock;
+function runsAbyssalSeal(character: Character): boolean {
+    return character.IsPlayer() || !!character.AbyssalSeal;
 }
 
 export function onPlayerAppearanceChange(source: Character | null): void {
