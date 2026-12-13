@@ -38,7 +38,7 @@ The userscript header includes both the apex and www variants of these hosts.
 - **Protection controls:** blocks supported escape/cheat commands and buttons, and can guard outfit changes and selected other mod features.
 - **Profiles and sync:** save padlock configurations and apply them to multiple padlocks.
 - **Event log and keyholder alerts:** records lock changes and blocked attempts, and can notify keyholders when a lock unexpectedly disappears.
-- **Remote wardrobe:** /rdress <member number> lets an allowed player request remote appearance control from another room.
+- **Remote wardrobe:** /asealremote <member number> lets an allowed player request remote appearance control from another room.
 
 Settings: **Preferences → Extensions → Abyssal Seal**. Padlocks are disabled for other players until the wearer allows them in their settings.
 
@@ -46,7 +46,7 @@ Settings: **Preferences → Extensions → Abyssal Seal**. Padlocks are disabled
 
 Abyssal Seal runs in the wearer's browser. It is not a server-enforced security boundary and cannot guarantee that every possible browser modification, game update or third-party addon is blocked. The wearer should keep the userscript enabled while using the lock. Remote lock requests and keyholder interactions require a compatible Abyssal Seal installation on the involved players' browsers.
 
-Do not run two copies of the mod at the same time. Disable/remove older Divine Padlock or legacy loader copies before installing Abyssal Seal.
+Run only one copy of Abyssal Seal. Divine Padlock can be installed and used alongside it; their lock assets, storage, message channels and UI namespaces are separate. Existing Abyssal Seal locks from pre-isolation versions must be removed and reapplied. Existing Divine Padlocks are not migrated or changed.
 
 ## Development
 
