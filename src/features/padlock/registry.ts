@@ -6,7 +6,7 @@ import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/
 import { modStorage, storageOf } from "@/storage";
 import { eventTime, trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { groupOf, hasBaseLock, isForeignLockedItem, isMarked, lockedBy } from "./marker";
+import { groupOf, hasBaseLock, isForeignLockedItem, isForeignSavedItem, isMarked, lockedBy } from "./marker";
 import { baseLockChangeContext, relationshipBetween, relationshipWithPlayer } from "./relations";
 
 type Group = AssetGroupItemName;
@@ -23,8 +23,10 @@ export function playerLockGroups(): Group[] {
 export function nonForeignPadlockGroups(target: Character | null | undefined): Group[] {
     const storage = storageOf(target);
     if (!target || !storage) return [];
-    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).filter((group) =>
-        !isForeignLockedItem(InventoryGet(target, group)));
+    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).filter((group) => {
+        const entry = storage.padlock.locks?.[group];
+        return !isForeignSavedItem(entry?.item) && !isForeignLockedItem(InventoryGet(target, group));
+    });
 }
 
 export function playerCheatsBlocked(): boolean {
