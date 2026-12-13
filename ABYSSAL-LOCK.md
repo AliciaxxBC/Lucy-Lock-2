@@ -1,7 +1,7 @@
 # Abyssal Lock — Abyssal Seal guide
 
 **Mod:** Abyssal Seal  
-**Userscript version documented:** 1.26.3  
+**Userscript version documented:** 1.26.4  
 **Game:** Bondage Club
 
 Abyssal Seal adds a special padlock to Bondage Club. A wearer can allow other players to use it, choose who holds the key, configure how it opens, and enable additional local protections. The lock is designed to restore itself if it is removed without a valid unlock.
@@ -16,7 +16,7 @@ Abyssal Seal adds a special padlock to Bondage Club. A wearer can allow other pl
 
 FUSAM is not required. The short userscript loader fetches the compiled Abyssal Seal runtime bundle from the repository when Bondage Club loads.
 
-Abyssal Seal and Divine Padlock now have separate identifiers and can be installed together. Keep only one copy of Abyssal Seal enabled; an older Abyssal Seal loader should be replaced by the current one.
+Abyssal Seal and Divine Padlock have separate identifiers and can be installed together. Keep only one copy of Abyssal Seal enabled. Update the existing Abyssal Seal userscript to the latest version; Divine Padlock does not need to be removed.
 
 ## 2. Put on an Abyssal Seal
 
@@ -75,9 +75,26 @@ Remote requests, padlock configuration updates, combination verification and con
 
 ## 7. Compatibility identifiers
 
-Abyssal Seal now uses its own userscript namespace, Mod SDK registration name, ExtensionSettings key, public player snapshot property, lock asset (`AbyssalSealLock`), item marker, permanent-strict marker, chat/sync packet names, screen names, profile button ID, command tags and `as-*` CSS classes. The base lock behavior still uses Bondage Club's built-in exclusive lock type; that is a game lock type, not a shared addon identity.
+Abyssal Seal has its own userscript namespace, Mod SDK registration name, ExtensionSettings key (`ABYSSAL_SEAL`), player snapshot property (`Character.AbyssalSeal`), lock asset (`AbyssalSealLock`), item marker (`Property.AbyssalSeal`), permanent-strict marker, chat/sync packet names, screen names, profile button ID, commands and `as-*` CSS classes. The addon still converts its custom asset to Bondage Club's built-in `ExclusivePadlock` base-lock type. That base type is shared by other custom padlocks, so it is **never used by Abyssal Seal as proof of ownership**. The explicit item marker is required.
 
-**Existing locks:** older Abyssal Seal releases reused Divine Padlock's asset, marker and storage identifiers. Those legacy locks cannot be safely distinguished from genuine Divine Padlocks when both addons are present. Do not auto-migrate them. Remove any old Abyssal Seal lock before using both addons together, then reapply it with the new Abyssal Seal asset. If a legacy lock is left worn, Divine Padlock may recognise it as its own because the old identity was shared. Genuine Divine Padlocks and their data are left untouched.
+A Divine marker (`Property.UltimatePadlock`) always takes precedence. Even if an older buggy client left both marker flags on one item, Abyssal Seal treats it as Divine/foreign and will not inspect, unlock, relock, restore, time-expire or protect it.
+
+**Existing locks:** locks created by the isolated 1.26.3 release with the `AbyssalSeal` marker remain compatible. Locks from releases before the identifier split used the shared `UltimatePadlock` marker/asset and cannot be distinguished safely from genuine Divine Padlocks. They are deliberately not auto-migrated. If you know an item is one of those old Abyssal locks, remove it manually and apply the new **Abyssal Seal** asset again. Genuine Divine Padlocks and their data are not changed.
+
+## 8. Coexistence verification checklist
+
+Use consenting test accounts and ordinary, non-sensitive items in a private room. Keep screenshots of the item menus and any console errors.
+
+1. **Abyssal Seal alone:** disable Divine Padlock. Apply an Abyssal Seal, inspect its settings, test a permitted unlock, a blocked removal, its timer and a relog. Confirm the lock remains identified as Abyssal after reconnecting.
+2. **Divine Padlock alone:** disable Abyssal Seal. Apply a Divine Padlock, inspect it and exercise its own unlock/removal behavior. Confirm its appearance and saved settings are unchanged.
+3. **Both, Divine loads first:** enable Divine Padlock first and Abyssal Seal second, then reload the game. Put each lock on a different item group. Inspect and unlock each using its own controls. Confirm neither addon changes the other's item.
+4. **Both, Abyssal loads first:** reverse the userscript load order, reload, and repeat the same checks. This checks that the two ModSDK handlers chain regardless of registration order.
+5. **One wearer, two items:** with both enabled, wear a Divine Padlock on one item and an Abyssal Seal on another at the same time. Test each keyholder, inspect page, timer, remote wardrobe update/Undo, outfit restrictions and removal separately. A foreign lock must pass through unchanged.
+6. **Relog and room re-entry:** keep both locks worn, leave and rejoin, then fully reload the browser page. Confirm both markers and settings return, each lock is still shown under its own name, and no relock/timer/unlock action from one addon changes the other.
+
+After each step, check the browser console for `Abyssal Seal`, `Divine Padlock`, ModSDK hook, asset registration, and socket errors. If one item changes unexpectedly, record its group, asset name, `LockedBy`, `LockMemberNumber`, `AbyssalSeal` and `UltimatePadlock` properties (do not post private account data).
+
+**What automated tests can prove:** the build checks the explicit marker predicate, marker precedence, remote undo lock identity, packet namespaces and that the Abyssal shared-function handlers use ModSDK hooks. They cannot run two userscripts inside a real Bondage Club client, test a multiplayer room, or perform a relog. Those live steps must be completed in-game.
 
 ## Project links
 
