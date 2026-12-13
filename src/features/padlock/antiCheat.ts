@@ -10,8 +10,7 @@ import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
 import { markPermanentStrict } from "./strictMark";
 import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, restoreCooldown, safewordAction } from "./guards";
-import { getPadlockSettings, hasKeyToPadlock, nonForeignPadlockGroups, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
-import { isForeignLockedItem } from "./marker";
+import { getPadlockSettings, hasKeyToPadlock, nonForeignPadlockGroups, outfitLockedFor, playerCheatsBlocked } from "./registry";
 import { breakRefusal } from "./collarLock";
 import { toasts } from "@/sdk/ui/toasts";
 import { blockedCommand } from "@/core/commands";
@@ -25,8 +24,7 @@ function protectedGroups(target: Character): Group[] {
     const storage = storageOf(target);
     if (!storage?.padlock.enabled) return [];
     if (target.IsPlayer() && restoreCooldown.active) return [];
-    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).filter((group) =>
-        !isForeignLockedItem(InventoryGet(target, group)));
+    return nonForeignPadlockGroups(target);
 }
 
 export function isGroupProtected(group: Group | string | null | undefined, target: Character | null | undefined): boolean {
