@@ -12,7 +12,7 @@ import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { eventTime } from "./clock";
 import { playerEventLog } from "./eventLog";
-import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
+import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, nonForeignPadlockGroups } from "./registry";
 import { relationshipBetween, relationshipWithPlayer } from "./relations";
 import { sendPadlockUpdate } from "./network";
 import { hasPermanentStrictMark } from "./strictMark";
@@ -34,7 +34,7 @@ const CLOCK_MARGIN = 2 * 60_000;
 
 /** Keyholders, owner, lovers, and anyone who appears in the log. */
 function mayReadLog(reader: Character): boolean {
-    if (playerLockGroups().some((group) => holdsKeyTo(group, reader, Player))) return true;
+    if (nonForeignPadlockGroups(Player).some((group) => holdsKeyTo(group, reader, Player))) return true;
     const relation = relationshipBetween(reader, Player);
     if (relation.isOwner || relation.isLover) return true;
     return playerEventLog().some((event) => event.by === reader.MemberNumber);
@@ -43,7 +43,7 @@ function mayReadLog(reader: Character): boolean {
 /** Same readers as `mayReadLog`, for a member who may be in another room. */
 export function eventLogFor(member: number): PadlockEvent[] | undefined {
     const relation = relationshipWithPlayer(member);
-    const allowed = playerLockGroups().some((group) => memberHoldsKeyTo(group, member)) ||
+    const allowed = nonForeignPadlockGroups(Player).some((group) => memberHoldsKeyTo(group, member)) ||
         relation.isOwner || relation.isLover || playerEventLog().some((event) => event.by === member);
     return allowed ? [...playerEventLog()] : undefined;
 }
@@ -67,7 +67,7 @@ function registerWearerRequests(): void {
         const removals = removalEvents(data?.groups, data?.since);
         return removals ? { log: removals } : undefined;
     });
-    onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: playerLockGroups().length }));
+    onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: nonForeignPadlockGroups(Player).length }));
 }
 
 /** `null` on no answer or refusal. `about` gets those padlocks' removals even without a key. */
