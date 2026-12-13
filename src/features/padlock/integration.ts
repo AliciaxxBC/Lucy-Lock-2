@@ -200,7 +200,7 @@ function registerMenuHooks(): void {
 
     // BC greys out (red) the room's Dress button and refuses its own wardrobe through this check.
     // Route the shared Player method through ModSDK so other addons' guards chain safely.
-    hook("Player.CanChangeOwnClothes", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    hookOptional("Player.CanChangeOwnClothes", HookPriority.ADD_BEHAVIOR, (args, next) => {
         if (outfitLocked(Player)) return false;
         return next(args);
     });
