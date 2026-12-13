@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pages
+  group: abyssal-seal-publish
   cancel-in-progress: true
 
 jobs:
