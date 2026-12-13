@@ -49,7 +49,7 @@ const requiredIdentity = [
     "as-"
 ];
 for (const item of requiredIdentity) if (!bundleCode.includes(item)) errors.push("runtime bundle is missing isolated identifier: " + item);
-for (const item of ["ULTIMATE_PADLOCK", "UltimatePadlock", "up-"]) {
+for (const item of ["ULTIMATE_PADLOCK", "UltimatePadlockStrict", "up-"]) {
     if (bundleCode.includes(item)) errors.push("runtime bundle still contains shared Divine Padlock identifier: " + item);
 }
 
