@@ -66,6 +66,7 @@ const remoteUndoSource = fs.readFileSync("src/features/remoteControl/undo.ts", "
 if (/Player\.CanChangeOwnClothes\s*=/.test(integrationSource)) errors.push("Abyssal source directly replaces Player.CanChangeOwnClothes");
 if (/socket\.emit\s*=/.test(antiCheatSource)) errors.push("Abyssal source directly replaces ServerSocket.emit");
 if (!integrationSource.includes('hookOptional("Player.CanChangeOwnClothes"')) errors.push("shared wardrobe method is not installed through ModSDK");
+if (!integrationSource.includes('hook("DialogCanUnlock", HookPriority.TOP')) errors.push("Abyssal lock permission does not take precedence on its own marked item");
 if (!antiCheatSource.includes('hookOptional("ServerSocket.emit"')) errors.push("socket guard is not installed through ModSDK");
 if (!antiCheatSource.includes("immersionCheckboxGuards = new WeakMap")) errors.push("shared ShowUngarbledMessages wrapper registry is missing");
 if (!antiCheatSource.includes("refreshUngarbledSettingGuard();")) errors.push("shared preference wrapper is not refreshed after addon redefinitions");
@@ -75,7 +76,8 @@ if (!registrySource.includes("return !!item && isMarked(item) && hasBaseLock(ite
 if (registrySource.includes("getPadlockSettings(target, groupOf(item))?.item.name === item.Asset.Name")) errors.push("old base-lock plus slot/name ownership fallback remains");
 if (enforcementSource.includes("mark(current)")) errors.push("watchdog can still promote an unmarked item to an Abyssal lock");
 if (!lockItemSource.includes("isForeignLockedItem(item)")) errors.push("base-lock reconciliation can still change a foreign item");
-if (!startupSource.includes("isForeignLockedItem(current)")) errors.push("startup reconciliation can still claim a foreign locked item");
+if (!markerSource.includes("isForeignSavedItem")) errors.push("saved foreign lock identity is not detected");
+if (!startupSource.includes("isForeignLockedItem(current)") || !startupSource.includes("isForeignSavedItem(savedEntry?.item)")) errors.push("startup reconciliation can still claim a foreign locked item or saved snapshot");
 if (!enforcementSource.includes("nonForeignPadlockGroups(Player).filter")) errors.push("remote wardrobe guard does not exclude foreign locks");
 if (!remoteDraftSource.includes("!isMarked(item) || !hasBaseLock(item)")) errors.push("remote draft does not validate the Abyssal item marker");
 if (!remoteUndoSource.includes("property.LockMemberNumber ?? null") || !remoteUndoSource.includes("addonMarkers")) errors.push("remote undo does not compare addon lock identity");
