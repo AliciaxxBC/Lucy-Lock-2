@@ -8,7 +8,7 @@ export function isMarked(item: Item | null | undefined): boolean {
 
 /** A locked item without our exclusive marker belongs to another lock system. Never claim it. */
 export function isForeignLockedItem(item: Item | null | undefined): boolean {
-    return !!item?.Property?.LockedBy && !isMarked(item);
+    return item?.Property?.UltimatePadlock === true || (!!item?.Property?.LockedBy && !isMarked(item));
 }
 
 export function mark(item: Item): void {
