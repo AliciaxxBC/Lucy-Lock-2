@@ -9,7 +9,7 @@ import { onRequest, request } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
 
-const REQUEST = "ownerSettings";
+const REQUEST = "abyssalSeal.ownerSettings";
 
 type OwnerSettingValue = boolean | PutRole;
 type SettingsRequest = { key: OwnerSetting; value: OwnerSettingValue } | { lock: boolean };
