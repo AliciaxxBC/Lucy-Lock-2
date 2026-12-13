@@ -8,7 +8,7 @@ describe("packets", () => {
         const message = encodePacket(KEY, { name: "abyssalSeal.putPadlock", data: { groupName: "ItemArms" } }, 42);
         expect(message).toMatchObject({ Type: "Hidden", Content: KEY, Target: 42 });
         expect(Array.isArray(message.Dictionary)).toBe(true);
-        expect(decodePacket(KEY, message)).toEqual({ name: "putPadlock", data: { groupName: "ItemArms" } });
+        expect(decodePacket(KEY, message)).toEqual({ name: "abyssalSeal.putPadlock", data: { groupName: "ItemArms" } });
     });
 
 
