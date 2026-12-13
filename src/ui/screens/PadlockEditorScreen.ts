@@ -208,12 +208,12 @@ export class PadlockEditorScreen extends Screen {
         return this.isInspect && !this.draft && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
     }
 
-    /** Put on during /rdress, not sent yet: the settings go with the changes. */
+    /** Put on during /asealremote, not sent yet: the settings go with the changes. */
     private get draft(): boolean {
         return this.isInspect && isPadlockDraft(this.target, this.group!);
     }
 
-    /** /rdress target: changes wait and go with the outfit, from any room. */
+    /** /asealremote target: changes wait and go with the outfit, from any room. */
     private get remote(): boolean {
         return this.isInspect && isRemoteTarget(this.target);
     }
@@ -224,7 +224,7 @@ export class PadlockEditorScreen extends Screen {
 
     private canEdit(): boolean {
         if (!this.isInspect || this.draft) return true;
-        // Room packets do not reach another room; /rdress sends its own way.
+        // Room packets do not reach another room; /asealremote sends its own way.
         if (!this.remote && !this.inRoom) return false;
         return this.unlock.correct || hasKeyToPadlock(this.group!, Player, this.target);
     }
@@ -1146,7 +1146,7 @@ export class PadlockEditorScreen extends Screen {
             { label: tx("tabs.note"), icon: icon(faNoteSticky), tint: TINT.yellow, footer: true, load: (page) => this.loadNotePage(page) },
             { label: tx("tabs.advanced"), icon: icon(faShieldHalved), tint: TINT.red, footer: true, load: (page) => this.loadProtectionPage(page) }
         );
-        // During /rdress both go through it; an older wearer's mod only answers through the room.
+        // During /asealremote both go through it; an older wearer's mod only answers through the room.
         const remoteSync = this.isInspect && hasRemoteSync(this.target);
         if (this.isInspect && (this.inRoom || remoteSync)) {
             items.push({ label: tx("tabs.log"), icon: icon(faClockRotateLeft), tint: TINT.gray, footer: false, load: (page) => this.loadLogPage(page) });
