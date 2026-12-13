@@ -6,7 +6,7 @@ import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/
 import { modStorage, storageOf } from "@/storage";
 import { eventTime, trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { groupOf, hasBaseLock, isForeignLockedItem, isForeignSavedItem, isMarked, lockedBy } from "./marker";
+import { groupOf, hasBaseLock, isForeignLockedItem, isForeignSavedItem, isMarked, lockedBy, mark } from "./marker";
 import { baseLockChangeContext, relationshipBetween, relationshipWithPlayer } from "./relations";
 
 type Group = AssetGroupItemName;
