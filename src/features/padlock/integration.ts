@@ -156,6 +156,16 @@ function registerMenuHooks(): void {
     });
 
     // Plain icon name: BC compares icons by name on refresh, so a custom object was appended each time.
+    // BC R134 may supply preview icons as objects; normalize the same way as the upstream SDK expects.
+    // This transformation is idempotent, so it remains safe when Divine Padlock is also installed.
+    hook("DrawPreviewIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const icons = args[0];
+        if (Array.isArray(icons)) {
+            args[0] = icons.map((icon: InventoryIcon | { name: string }) => (typeof icon === "string" ? icon : icon.name)) as InventoryIcon[];
+        }
+        return next(args);
+    });
+
     hook("DialogGetLockIcon", HookPriority.TOP, (args, next) => {
         const [item] = args;
         const C = CharacterGetCurrent();
