@@ -3,6 +3,7 @@ import { MOD_KEY, MOD_NAME, PADLOCK_ASSET_NAME, INSPECT_SCREEN_NAME, STRICT_REMO
 import { isForeignLockedItem, isMarked, mark, unmark } from "@/features/padlock/marker";
 import { isAbyssalSealLock } from "@/features/padlock/registry";
 import { BaseLock } from "@/core/roles";
+import { remoteLockIdentity } from "@/features/remoteControl/undo";
 
 describe("Abyssal Seal identity isolation", () => {
     it("uses identifiers that do not overlap Divine Padlock", () => {
@@ -50,5 +51,11 @@ describe("Abyssal Seal identity isolation", () => {
         expect(isForeignLockedItem(unmarkedBaseLock)).toBe(true);
         expect(isAbyssalSealLock(abyssalItem)).toBe(true);
         expect(isForeignLockedItem(abyssalItem)).toBe(false);
+    });
+
+    it("treats different addon markers as different locks even on the same BC base lock", () => {
+        const divineItem = { Property: { LockedBy: BaseLock.EXCLUSIVE, LockMemberNumber: 77, UltimatePadlock: true } } as unknown as Item;
+        const abyssalItem = { Property: { LockedBy: BaseLock.EXCLUSIVE, LockMemberNumber: 77, AbyssalSeal: true } } as unknown as Item;
+        expect(remoteLockIdentity(divineItem)).not.toBe(remoteLockIdentity(abyssalItem));
     });
 });
