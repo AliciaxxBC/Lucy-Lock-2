@@ -3,7 +3,8 @@ import { BaseLock, isBaseLock } from "@/core/roles";
 
 export function isMarked(item: Item | null | undefined): boolean {
     // The old Divine Padlock marker takes precedence if a legacy hook left both flags on one item.
-    return item?.Property?.AbyssalSeal === true && item.Property.UltimatePadlock !== true;
+    const property = item?.Property as (ItemProperties & Record<string, unknown>) | undefined;
+    return property?.AbyssalSeal === true && property.UltimatePadlock !== true;
 }
 
 /** Detect a foreign marker or a base lock without our explicit item marker. */
@@ -25,8 +26,9 @@ export function isForeignLockedItem(item: Item | null | undefined): boolean {
 
 export function mark(item: Item): void {
     item.Property ??= {};
-    if (item.Property.UltimatePadlock === true) return;
-    item.Property.AbyssalSeal = true;
+    const property = item.Property as ItemProperties & Record<string, unknown>;
+    if (property.UltimatePadlock === true) return;
+    property.AbyssalSeal = true;
 }
 
 export function unmark(item: Item | null | undefined): void {
