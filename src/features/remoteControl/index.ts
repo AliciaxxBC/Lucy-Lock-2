@@ -35,8 +35,8 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request, sendLocal, type RequestSender } from "@/sdk/messaging";
 
 const REQUEST = {
-    connect: "remoteControlConnect",
-    update: "remoteControlUpdate"
+    connect: "abyssalSeal.remoteControlConnect",
+    update: "abyssalSeal.remoteControlUpdate"
 } as const;
 
 /** Each may submit one appearance update. */
@@ -401,7 +401,7 @@ export function loadRemoteControl(): void {
     registerDialogHooks();
     registerRemoteLock();
     CommandCombine({
-        Tag: "rdress",
+        Tag: "asealremote",
         get Description() {
             return t("remote.command_description", { name: MOD_NAME });
         },
