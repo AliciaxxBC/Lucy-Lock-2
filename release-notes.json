@@ -1,8 +1,10 @@
 {
-  "version": "1.26.2",
+  "version": "1.26.3",
   "changes": [
-    "Replaced the large installed userscript with a compact loader that fetches the latest runtime bundle.",
-    "Publish bundle.js to the repository root and serve it through jsDelivr, with cache-busting and automatic retry.",
-    "Keep a self-contained userscript build in the release artifact as an alternative."
+    "Give Abyssal Seal its own lock asset, item marker, player snapshot, storage key and permanent-strict marker.",
+    "Namespace all chat, sync, remote-control and consent messages so they cannot be consumed by Divine Padlock.",
+    "Use separate Extensions settings identity, game screens, profile button, commands and CSS namespace.",
+    "Keep the existing interface and features while allowing Divine Padlock and Abyssal Seal to coexist.",
+    "Old Abyssal Seal locks must be removed and reapplied; existing Divine Padlocks are not migrated or modified."
   ]
 }
