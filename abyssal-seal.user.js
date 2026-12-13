@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Abyssal Seal
 // @namespace    https://github.com/AliciaxxBC/Abyssal-Seal
-// @version      1.26.3
+// @version      1.26.4
 // @description  Self-restoring, keyholder-controlled padlock and remote appearance tools for Bondage Club.
 // @author       AliciaxxBC
 // @license      GPL-3.0-or-later
