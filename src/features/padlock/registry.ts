@@ -6,7 +6,8 @@ import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/
 import { modStorage, storageOf } from "@/storage";
 import { eventTime, trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { groupOf, hasBaseLock, isForeignLockedItem, isForeignSavedItem, isMarked, lockedBy, mark } from "./marker";
+import { groupOf, hasBaseLock, isAbyssalSealLock, isForeignLockedItem, isForeignSavedItem, isMarked, lockedBy, mark } from "./marker";
+export { isAbyssalSealLock } from "./marker";
 import { baseLockChangeContext, relationshipBetween, relationshipWithPlayer } from "./relations";
 
 type Group = AssetGroupItemName;
@@ -46,11 +47,6 @@ export function getPadlockSettings(target: Character | null | undefined, group: 
     const settings = synced ? { ...synced, item: entry.item, owner: entry.owner } : entry;
     // Strict mode forces the cheat protections on, whatever the stored config says.
     return storage.padlock.strict ? { ...settings, preventCheatButtons: true, preventCheatCommands: true } : settings;
-}
-
-/** Only the explicit item marker identifies an Abyssal Seal; a base-lock type is not identity. */
-export function isAbyssalSealLock(item: Item | null | undefined, _target?: Character | null): boolean {
-    return !!item && isMarked(item) && hasBaseLock(item);
 }
 
 /** The synced config if any, else the padlock entry. */
