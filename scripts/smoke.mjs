@@ -42,9 +42,10 @@ if (!downloadDoc.includes("jsDelivr")) errors.push("DOWNLOAD.md does not explain
 
 const injectedScripts = [];
 const pendingTimers = [];
+const loaderErrors = [];
 const loaderSandbox = {
     Date: { now: () => 12345 },
-    console: { error: (...args) => errors.push(args.join(" ")) },
+    console: { error: (...args) => loaderErrors.push(args.join(" ")) },
     setTimeout: (callback, delay) => pendingTimers.push({ callback, delay }),
     document: {
         head: { appendChild: (script) => injectedScripts.push(script) },
@@ -71,6 +72,9 @@ try {
     }
     if (injectedScripts.length !== 5) errors.push("loader did not stop after five total attempts");
     if (!injectedScripts.at(-1)?.removed) errors.push("loader did not remove the failed script element");
+    if (loaderErrors.length !== 1 || !loaderErrors[0].includes("after 5 attempts")) {
+        errors.push("loader did not report the final retry failure exactly once");
+    }
 } catch (error) {
     errors.push("loader test threw " + String(error?.message ?? error));
 }
