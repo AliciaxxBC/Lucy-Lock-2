@@ -20,7 +20,7 @@ import { remoteControlState } from "./state";
 
 type Group = AssetGroupItemName;
 
-/** Sent to the wearer with the /rdress changes, per padlock. */
+/** Sent to the wearer with the /asealremote changes, per padlock. */
 export interface RemotePadlockChange {
     update?: PadlockUpdate
     /** Combination that opens it. */
@@ -44,7 +44,7 @@ interface Pending {
 }
 
 /**
- * /rdress: padlock changes wait for the outfit and go with it in the same beep,
+ * /asealremote: padlock changes wait for the outfit and go with it in the same beep,
  * so they reach another room and apply once the new padlocks exist.
  */
 const pending = new Map<Group, Pending>();
@@ -60,7 +60,7 @@ export function isRemoteTarget(target: Character): boolean {
     return remoteControlState.interacting && remoteControlState.padlockChanges && target === remoteControlState.target;
 }
 
-/** Sync and log also go through /rdress (wearer on a recent version). */
+/** Sync and log also go through /asealremote (wearer on a recent version). */
 export function hasRemoteSync(target: Character): boolean {
     return isRemoteTarget(target) && remoteControlState.padlockSync;
 }
@@ -181,7 +181,7 @@ export function takePadlockChanges(target: Character | null): RemotePadlockChang
     return { changes: any ? changes : undefined, syncs: queuedSyncs.length > 0 ? queuedSyncs : undefined };
 }
 
-/** Through the /rdress beep: works from another room. */
+/** Through the /asealremote beep: works from another room. */
 export async function verifyRemoteCombination(target: Character, group: Group, combination: string): Promise<CombinationCheck | "error"> {
     if (typeof target.MemberNumber !== "number") return "error";
     const response = await request<{ result?: unknown }>(VERIFY_REQUEST, { target: target.MemberNumber, transport: "beep", data: { group, combination } });
@@ -189,14 +189,14 @@ export async function verifyRemoteCombination(target: Character, group: Group, c
     return result === "ok" || result === "wrong" || result === "blocked" || result === "none" ? result : "error";
 }
 
-/** Through the /rdress beep: works from another room. `null` on no answer or refusal. */
+/** Through the /asealremote beep: works from another room. `null` on no answer or refusal. */
 export async function fetchRemoteEventLog(target: Character): Promise<PadlockEvent[] | null> {
     if (typeof target.MemberNumber !== "number") return null;
     const response = await request<{ log?: unknown }>(LOG_REQUEST, { target: target.MemberNumber, transport: "beep", data: {} });
     return response.ok ? sanitizeEventLog(response.data?.log) : null;
 }
 
-/** Wearer side: only a member connected through /rdress may check combinations or read the log this way. */
+/** Wearer side: only a member connected through /asealremote may check combinations or read the log this way. */
 export function registerPadlockChangeRequests(isController: (member: number) => boolean): void {
     onRequest<{ group?: unknown; combination?: unknown }>(VERIFY_REQUEST, null, async (data, sender) => {
         const group = data?.group;
