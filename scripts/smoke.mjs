@@ -58,6 +58,8 @@ const antiCheatSource = fs.readFileSync("src/features/padlock/antiCheat.ts", "ut
 const markerSource = fs.readFileSync("src/features/padlock/marker.ts", "utf8");
 const registrySource = fs.readFileSync("src/features/padlock/registry.ts", "utf8");
 const enforcementSource = fs.readFileSync("src/features/padlock/enforcement.ts", "utf8");
+const lockItemSource = fs.readFileSync("src/features/padlock/lockItem.ts", "utf8");
+const startupSource = fs.readFileSync("src/features/padlock/index.ts", "utf8");
 const remoteDraftSource = fs.readFileSync("src/features/remoteControl/padlockChanges.ts", "utf8");
 const remoteUndoSource = fs.readFileSync("src/features/remoteControl/undo.ts", "utf8");
 
@@ -70,6 +72,9 @@ if (!markerSource.includes("item.Property.UltimatePadlock !== true")) errors.pus
 if (!registrySource.includes("return !!item && isMarked(item) && hasBaseLock(item);")) errors.push("Abyssal lock predicate is not marker-only");
 if (registrySource.includes("getPadlockSettings(target, groupOf(item))?.item.name === item.Asset.Name")) errors.push("old base-lock plus slot/name ownership fallback remains");
 if (enforcementSource.includes("mark(current)")) errors.push("watchdog can still promote an unmarked item to an Abyssal lock");
+if (!lockItemSource.includes("isForeignLockedItem(item)")) errors.push("base-lock reconciliation can still change a foreign item");
+if (!startupSource.includes("isForeignLockedItem(current)")) errors.push("startup reconciliation can still claim a foreign locked item");
+if (!enforcementSource.includes("nonForeignPadlockGroups(Player).filter")) errors.push("remote wardrobe guard does not exclude foreign locks");
 if (!remoteDraftSource.includes("!isMarked(item) || !hasBaseLock(item)")) errors.push("remote draft does not validate the Abyssal item marker");
 if (!remoteUndoSource.includes("property.LockMemberNumber ?? null") || !remoteUndoSource.includes("addonMarkers")) errors.push("remote undo does not compare addon lock identity");
 
