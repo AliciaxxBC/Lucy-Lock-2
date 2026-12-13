@@ -39,6 +39,7 @@ export async function inspectPadlock(): Promise<void> {
     const focusGroup = target?.FocusGroup;
     if (opening || !target || !focusGroup) return;
     const group = focusGroup.Name as Group;
+    if (!isAbyssalSealLock(InventoryGet(target, group), target)) return;
     opening = true;
     const remote = remoteControlState.interacting && target === remoteControlState.target;
     try {
@@ -83,11 +84,11 @@ export function registerInspectScreen(): void {
     screen[`${INSPECT_SCREEN_NAME}Load`] = () => {
         const target = CharacterGetCurrent();
         const focusGroup = target?.FocusGroup;
-        if (!target || !focusGroup || !getPadlockSettings(target, focusGroup.Name as Group)) {
+        if (!target || !focusGroup || !getPadlockSettings(target, focusGroup.Name as Group) ||
+            !isAbyssalSealLock(InventoryGet(target, focusGroup.Name as Group), target)) {
             returnFromInspectScreen();
             return;
         }
-        markRemoteLocks(target);
         openScreen(new PadlockEditorScreen({ mode: "inspect", group: focusGroup, target }));
     };
     screen[`${INSPECT_SCREEN_NAME}Run`] = () => currentScreen()?.run();
