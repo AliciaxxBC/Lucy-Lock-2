@@ -1,4 +1,4 @@
-/** `/rdress`: allowed players edit the wearer's appearance from any room, over BC beeps. */
+/** `/asealremote`: allowed players edit the wearer's appearance from any room, over BC beeps. */
 import { isEqual } from "lodash-es";
 import { MOD_KEY, MOD_NAME, MOD_VERSION } from "@/config";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
