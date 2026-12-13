@@ -11,7 +11,7 @@ import { announce, repeated } from "./announce";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { groupOf, hasBaseLock, isForeignLockedItem, isMarked, unmark } from "./marker";
-import { canPutPadlockOn, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, playerLocks, registerPadlock, removePadlockEntry, playerOutfitLockedFor, detachFromSync } from "./registry";
+import { canPutPadlockOn, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, nonForeignPadlockGroups, playerLocks, registerPadlock, removePadlockEntry, playerOutfitLockedFor, detachFromSync } from "./registry";
 import { relationshipWithPlayer, wearerLockState } from "./relations";
 import { clothesChangedSince, clothingBundle, putClothesBack, putMissingClothesBack, wornState, type WornState } from "./worn";
 import { trackOnlineTime } from "./onlineTimer";
@@ -63,7 +63,7 @@ export function forgetPendingPadlock(group: Group): void {
  * Padlocked slots they have no key to stay as they are.
  */
 export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): void {
-    const guarded = new Set<string>(playerLockGroups().filter((group) => !memberHoldsKeyTo(group, controller)));
+    const guarded = new Set<string>(nonForeignPadlockGroups(Player).filter((group) => !memberHoldsKeyTo(group, controller)));
     const kept = guarded.size === 0 ? bundle : [
         ...bundle.filter((entry) => !guarded.has(entry.Group)),
         ...ServerAppearanceBundle(Player.Appearance).filter((entry) => guarded.has(entry.Group))
@@ -78,7 +78,7 @@ export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): 
 function acceptKeyholderChanges(controller: number): void {
     const locks = playerLocks();
     let changed = false;
-    for (const group of playerLockGroups()) {
+    for (const group of nonForeignPadlockGroups(Player)) {
         const settings = getPadlockSettings(Player, group);
         if (!settings || !memberHoldsKeyTo(group, controller)) continue;
         const current = InventoryGet(Player, group);
