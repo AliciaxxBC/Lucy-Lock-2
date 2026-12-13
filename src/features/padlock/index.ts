@@ -93,4 +93,4 @@ export async function loadPadlockFeature(): Promise<boolean> {
     return runStep(startWatchdog) && ok;
 }
 
-export { getPadlockSettings, hasKeyToPadlock, isUltimatePadlock } from "./registry";
+export { getPadlockSettings, hasKeyToPadlock, isAbyssalSealLock } from "./registry";
