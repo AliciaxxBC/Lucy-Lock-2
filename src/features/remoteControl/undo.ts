@@ -46,7 +46,7 @@ export function afterRemoteChange(before: Item[], restraints: boolean): RemoteCh
 
 /**
  * Changed slots go back, restraints and locks the controller added included,
- * unless changed again since, locked before the change, or now under a Divine Padlock.
+ * unless changed again since, locked before the change, or now under a Abyssal Seal.
  */
 function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: number; kept: string[] } {
     const appearance = Player.Appearance.filter((item) => !undo.changed.has(groupOf(item)));
