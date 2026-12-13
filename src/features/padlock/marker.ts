@@ -1,4 +1,4 @@
-/** Marks a BC base lock as a Abyssal Seal; kept in bundles by the ItemProperties hooks in `integration.ts`. */
+/** Marks a BC base lock as an Abyssal Seal; kept in bundles by the ItemProperties hooks in `integration.ts`. */
 import { BaseLock, isBaseLock } from "@/core/roles";
 
 export function isMarked(item: Item | null | undefined): boolean {
