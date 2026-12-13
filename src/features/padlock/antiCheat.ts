@@ -290,6 +290,7 @@ function watchConsoleTampering(): void {
     keepDifficulty();
     setInterval(() => {
         guardSocket();
+        refreshUngarbledSettingGuard();
         keepSavedValue();
         keepDifficulty();
     }, 1_000);
@@ -369,30 +370,94 @@ export function deafIsLocked(): boolean {
 interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }
 declare const PreferenceSubscreenImmersionCheckboxes: ImmersionCheckbox[] | undefined;
 
-/** BC's "Show ungarbled contents" box: off and greyed while deafened under a d-lock. */
-function lockUngarbledSetting(): void {
+interface ImmersionCheckboxGuard {
+    previousCheck?: PropertyDescriptor
+    previousDisabled?: PropertyDescriptor
+    checkOverride?: ImmersionCheckbox["check"]
+    disabledOverride?: ImmersionCheckbox["disabled"]
+    getCheck: () => ImmersionCheckbox["check"]
+    setCheck: (fn: ImmersionCheckbox["check"]) => void
+    getDisabled: () => NonNullable<ImmersionCheckbox["disabled"]>
+    setDisabled: (fn: ImmersionCheckbox["disabled"]) => void
+}
+const immersionCheckboxGuards = new WeakMap<object, ImmersionCheckboxGuard>();
+
+/**
+ * BC, WCE and both padlocks share this preference entry. Keep each previous
+ * accessor in the chain, and re-wrap if another addon redefines the descriptor
+ * after us. This avoids one addon's setter dropping the other addon's guard.
+ */
+export function refreshUngarbledSettingGuard(): void {
     if (typeof PreferenceSubscreenImmersionCheckboxes === "undefined") return;
     const entry = PreferenceSubscreenImmersionCheckboxes?.find((box) => box.label === "ShowUngarbledMessages");
     if (!entry) return;
-    let { check, disabled } = entry;
-    // WCE sets its own `disabled` later: kept behind ours.
-    Object.defineProperties(entry, {
-        check: {
+
+    let state = immersionCheckboxGuards.get(entry);
+    if (!state) {
+        state = {
+            getCheck: () => {
+                const descriptor = state!.previousCheck;
+                const base = state!.checkOverride ??
+                    (descriptor?.get ? descriptor.get.call(entry) : descriptor && "value" in descriptor ? descriptor.value : undefined);
+                return () => !deafIsLocked() && (typeof base === "function" ? base.call(entry) : true);
+            },
+            setCheck: (fn) => {
+                if (state!.previousCheck?.set) {
+                    state!.previousCheck.set.call(entry, fn);
+                    state!.checkOverride = undefined;
+                } else {
+                    state!.checkOverride = fn;
+                }
+            },
+            getDisabled: () => {
+                const descriptor = state!.previousDisabled;
+                const base = state!.disabledOverride ??
+                    (descriptor?.get ? descriptor.get.call(entry) : descriptor && "value" in descriptor ? descriptor.value : undefined);
+                return (disableButtons) => deafIsLocked() ||
+                    (typeof base === "function" ? base.call(entry, disableButtons) : disableButtons);
+            },
+            setDisabled: (fn) => {
+                if (state!.previousDisabled?.set) {
+                    state!.previousDisabled.set.call(entry, fn);
+                    state!.disabledOverride = undefined;
+                } else {
+                    state!.disabledOverride = fn;
+                }
+            }
+        };
+        immersionCheckboxGuards.set(entry, state);
+    }
+
+    const checkDescriptor = Object.getOwnPropertyDescriptor(entry, "check");
+    if (checkDescriptor?.get !== state.getCheck) {
+        if (!checkDescriptor) state.checkOverride = entry.check;
+        state.previousCheck = checkDescriptor;
+        state.checkOverride = undefined;
+        Object.defineProperty(entry, "check", {
             configurable: true,
-            get: () => () => !deafIsLocked() && check(),
-            set: (fn: ImmersionCheckbox["check"]) => { check = fn; }
-        },
-        disabled: {
+            enumerable: checkDescriptor?.enumerable ?? true,
+            get: state.getCheck,
+            set: state.setCheck
+        });
+    }
+
+    const disabledDescriptor = Object.getOwnPropertyDescriptor(entry, "disabled");
+    if (disabledDescriptor?.get !== state.getDisabled) {
+        if (!disabledDescriptor) state.disabledOverride = entry.disabled;
+        state.previousDisabled = disabledDescriptor;
+        state.disabledOverride = undefined;
+        Object.defineProperty(entry, "disabled", {
             configurable: true,
-            get: () => (disableButtons: boolean) => deafIsLocked() || (disabled ? disabled(disableButtons) : disableButtons),
-            set: (fn: ImmersionCheckbox["disabled"]) => { disabled = fn; }
-        }
-    });
+            enumerable: disabledDescriptor?.enumerable ?? true,
+            get: state.getDisabled,
+            set: state.setDisabled
+        });
+    }
 }
 
 /** Anti garble / anti deafen: drops the original text. */
 function registerSenseGuards(): void {
-    lockUngarbledSetting();
+    refreshUngarbledSettingGuard();
     // Gagged: no `Original` sent.
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];
