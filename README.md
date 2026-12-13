@@ -10,7 +10,9 @@ A [Bondage Club](https://www.bondage-europe.com/) mod that adds the **Abyssal Se
 4. Reload Bondage Club and log in.
 5. Open **Preferences → Extensions → Abyssal Seal**.
 
-The userscript is self-contained: the compiled runtime and its dependencies are inside the .user.js file. It does not need FUSAM, a separate @require, or a remote JavaScript loader. Violentmonkey checks the update URL in the userscript header for future versions.
+The installed .user.js is a small loader, similar to Divine Padlock's. When Bondage Club opens, it fetches the latest compiled bundle.js from jsDelivr, which serves the file from this public GitHub repository. The loader retries temporary network failures and uses a cache-busting URL. You install the loader once; new published runtime builds are picked up the next time Bondage Club loads.
+
+This arrangement requires an internet connection and access to jsDelivr while Bondage Club is loading. It does not use FUSAM or a userscript @require directive.
 
 **Download and version notes:** [DOWNLOAD.md](DOWNLOAD.md)
 
@@ -52,7 +54,12 @@ Do not run two copies of the mod at the same time. Disable/remove older Divine P
     pnpm dev
     pnpm check
 
-The build produces dist/bundle.js and the complete dist/abyssal-seal.user.js. It also refreshes DOWNLOAD.md from package.json and release-notes.json.
+The build produces:
+- dist/abyssal-seal.user.js: the small userscript loader.
+- dist/bundle.js: the compiled runtime that the loader fetches.
+- dist/abyssal-seal-standalone.user.js: a self-contained fallback for offline/manual distribution.
+
+The build also refreshes DOWNLOAD.md from package.json and release-notes.json.
 
 ## License
 
