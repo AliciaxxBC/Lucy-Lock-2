@@ -91,6 +91,18 @@ try {
         bundle: true,
         sourcemap: true,
         minify: !isDev,
+        plugins: [{
+            name: "abyssal-seal-css-namespace",
+            setup(build) {
+                // The original Divine Padlock fork used the global `up-*` class prefix.
+                // Rewrite every TS source string at build time, preserving the UI exactly
+                // while ensuring the generated runtime owns an independent CSS namespace.
+                build.onLoad({ filter: /\\.ts$/ }, async (args) => ({
+                    contents: fs.readFileSync(args.path, "utf8").replaceAll("up-", "as-"),
+                    loader: "ts"
+                }));
+            }
+        }],
         keepNames: true,
         outfile: "./dist/bundle.js",
         loader: { ".ts": "ts", ".css": "text", ".png": "dataurl", ".svg": "dataurl", ".ttf": "dataurl" },
