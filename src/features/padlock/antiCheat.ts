@@ -430,8 +430,7 @@ export function refreshUngarbledSettingGuard(): void {
 
     const checkDescriptor = Object.getOwnPropertyDescriptor(entry, "check");
     if (checkDescriptor?.get !== state.getCheck) {
-        if (!checkDescriptor) state.checkOverride = entry.check;
-        state.previousCheck = checkDescriptor;
+        state.previousCheck = checkDescriptor ?? { value: entry.check, writable: true, enumerable: true, configurable: true };
         state.checkOverride = undefined;
         Object.defineProperty(entry, "check", {
             configurable: true,
@@ -443,8 +442,7 @@ export function refreshUngarbledSettingGuard(): void {
 
     const disabledDescriptor = Object.getOwnPropertyDescriptor(entry, "disabled");
     if (disabledDescriptor?.get !== state.getDisabled) {
-        if (!disabledDescriptor) state.disabledOverride = entry.disabled;
-        state.previousDisabled = disabledDescriptor;
+        state.previousDisabled = disabledDescriptor ?? { value: entry.disabled, writable: true, enumerable: true, configurable: true };
         state.disabledOverride = undefined;
         Object.defineProperty(entry, "disabled", {
             configurable: true,
