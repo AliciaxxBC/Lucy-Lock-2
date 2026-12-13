@@ -1,11 +1,11 @@
 import { PADLOCK_ASSET_NAME } from "@/config";
-import { onRemoteStorage, saveStorage } from "@/storage";
+import { saveStorage } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { BaseLock } from "@/core/roles";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
 import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
 import { batchLock, internalAction, serverSync } from "./guards";
-import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
+import { groupOf, hasBaseLock, isForeignLockedItem, isMarked, mark, unmark } from "./marker";
 import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isAbyssalSealLock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
 import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
@@ -13,18 +13,6 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 
-export function markRemoteLocks(C: Character | null | undefined): void {
-    if (!C || C.IsPlayer() || !C.AbyssalSeal) return;
-    const locks = C.AbyssalSeal.padlock.locks ?? {};
-    for (const item of C.Appearance) {
-        if (!hasBaseLock(item)) continue;
-        if (locks[groupOf(item)]?.item.name === item.Asset.Name) mark(item);
-    }
-}
-
-function markAllRemoteLocks(): void {
-    for (const C of ChatRoomCharacter ?? []) markRemoteLocks(C);
-}
 
 /** InventoryLock's `AppliedBy` can be a number or a Character. */
 function appliedByMemberNumber(appliedBy: unknown): number {
@@ -55,9 +43,13 @@ function registerLockHooks(): void {
         const lockName = typeof lock === "string" ? lock : lock?.Asset?.Name;
         if (lockName !== PADLOCK_ASSET_NAME) return next(args);
 
-        args[2] = BaseLock.EXCLUSIVE as AssetLockType;
         const resolveItem = () => (typeof itemOrGroup === "string" ? InventoryGet(C, itemOrGroup) : itemOrGroup);
         const before = resolveItem();
+        if (isForeignLockedItem(before)) {
+            toasts.error({ message: "This item still carries a Divine Padlock marker. Remove its old lock before applying Abyssal Seal.", duration: 6000 });
+            return;
+        }
+        args[2] = BaseLock.EXCLUSIVE as AssetLockType;
         if (before) mark(before);
         const result = next(args);
         const item = resolveItem();
@@ -76,11 +68,11 @@ function registerLockHooks(): void {
     });
 
     // Only keyholders can unlock.
-    hook("DialogCanUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+    hook("DialogCanUnlock", HookPriority.TOP, (args, next) => {
         const [target, item] = args;
-        if (!supportsAbyssalSeal(target) || !isAbyssalSealLock(item, target)) return next(args);
+        if (!isAbyssalSealLock(item, target)) return next(args);
         const group = groupOf(item);
-        if (!getPadlockSettings(target, group)) return next(args);
+        if (!getPadlockSettings(target, group)) return false;
         return hasKeyToPadlock(group, Player, target);
     });
 
@@ -128,7 +120,7 @@ function registerMenuHooks(): void {
         const C = CharacterGetCurrent();
         const [status] = args;
         if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
-            supportsAbyssalSeal(C) && isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
             args[0] = C.IsPlayer()
                 ? t("bc_status.locked_self")
                 : t("bc_status.locked_other", { name: nickname(C) });
@@ -141,7 +133,7 @@ function registerMenuHooks(): void {
         const result = next(args);
         const [C] = args;
         if (DialogMenuMode === "locked" && C?.FocusGroup && Array.isArray(DialogMenuButton) &&
-            supportsAbyssalSeal(C) && isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            isAbyssalSealLock(InventoryGet(C, C.FocusGroup.Name), C)) {
             DialogMenuButton = DialogMenuButton.map((button) => (button === "InspectLockDisabled" ? "InspectLock" : button));
         }
         return result;
@@ -164,10 +156,20 @@ function registerMenuHooks(): void {
     });
 
     // Plain icon name: BC compares icons by name on refresh, so a custom object was appended each time.
-    hook("DialogGetLockIcon", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    // BC R134 may supply preview icons as objects; normalize the same way as the upstream SDK expects.
+    // This transformation is idempotent, so it remains safe when Divine Padlock is also installed.
+    hook("DrawPreviewIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const icons = args[0];
+        if (Array.isArray(icons)) {
+            args[0] = icons.map((icon: InventoryIcon | { name: string }) => (typeof icon === "string" ? icon : icon.name)) as InventoryIcon[];
+        }
+        return next(args);
+    });
+
+    hook("DialogGetLockIcon", HookPriority.TOP, (args, next) => {
         const [item] = args;
         const C = CharacterGetCurrent();
-        if (InventoryItemHasEffect(item, "Lock") && supportsAbyssalSeal(C ?? Player) && isAbyssalSealLock(item, C)) {
+        if (InventoryItemHasEffect(item, "Lock") && isAbyssalSealLock(item, C)) {
             return [PADLOCK_ASSET_NAME as InventoryIcon];
         }
         return next(args);
@@ -189,22 +191,15 @@ function registerMenuHooks(): void {
         return result as never;
     });
 
-    hook("DrawPreviewIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const icons = args[0];
-        if (Array.isArray(icons)) {
-            args[0] = icons.map((icon: InventoryIcon | { name: string }) => (typeof icon === "string" ? icon : icon.name)) as InventoryIcon[];
-        }
-        return next(args);
-    });
 
     hook("DrawImageResize", HookPriority.ADD_BEHAVIOR, (args, next) => {
         if (args[0] === `Assets/Female3DCG/ItemMisc/Preview/${PADLOCK_ASSET_NAME}.png`) args[0] = PADLOCK_IMAGE;
         return next(args);
     });
 
-    hook("DialogCanInspectLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    hook("DialogCanInspectLock", HookPriority.TOP, (args, next) => {
         const [item] = args;
-        if (supportsAbyssalSeal(CharacterGetCurrent()) && isAbyssalSealLock(item, CharacterGetCurrent())) return true;
+        if (isAbyssalSealLock(item, CharacterGetCurrent())) return true;
         return next(args);
     });
 
@@ -214,10 +209,11 @@ function registerMenuHooks(): void {
     });
 
     // BC greys out (red) the room's Dress button and refuses its own wardrobe through this check.
-    const canChangeOwnClothes = Player.CanChangeOwnClothes;
-    Player.CanChangeOwnClothes = function (this: Character) {
-        return !outfitLocked(Player) && canChangeOwnClothes.call(this);
-    };
+    // Route the shared Player method through ModSDK so other addons' guards chain safely.
+    hookOptional("Player.CanChangeOwnClothes", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        if (outfitLocked(Player)) return false;
+        return next(args);
+    });
 
     const refuseOwnWardrobe = () => toasts.error({ message: t("bc_status.outfit_locked"), duration: 4000 });
 
@@ -269,14 +265,12 @@ function registerSyncHooks(): void {
     hook("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
         const result = serverSync.run(() => next(args));
         return Promise.resolve(result).then(() => {
-            markAllRemoteLocks();
             checkPadlocks(Player, true);
         });
     });
 
     hookOptional("ChatRoomSyncMemberJoin", HookPriority.OBSERVE, (args, next) => {
         const result = serverSync.run(() => next(args));
-        markAllRemoteLocks();
         return result;
     });
 
@@ -314,7 +308,6 @@ function registerSyncHooks(): void {
         return result;
     });
 
-    onRemoteStorage(markRemoteLocks);
 }
 
 export function registerIntegrationHooks(): void {

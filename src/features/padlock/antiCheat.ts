@@ -10,7 +10,7 @@ import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
 import { markPermanentStrict } from "./strictMark";
 import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, restoreCooldown, safewordAction } from "./guards";
-import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
+import { getPadlockSettings, hasKeyToPadlock, nonForeignPadlockGroups, outfitLockedFor, playerCheatsBlocked } from "./registry";
 import { breakRefusal } from "./collarLock";
 import { toasts } from "@/sdk/ui/toasts";
 import { blockedCommand } from "@/core/commands";
@@ -24,7 +24,7 @@ function protectedGroups(target: Character): Group[] {
     const storage = storageOf(target);
     if (!storage?.padlock.enabled) return [];
     if (target.IsPlayer() && restoreCooldown.active) return [];
-    return Object.keys(storage.padlock.locks ?? {}) as Group[];
+    return nonForeignPadlockGroups(target);
 }
 
 export function isGroupProtected(group: Group | string | null | undefined, target: Character | null | undefined): boolean {
@@ -215,76 +215,30 @@ function registerUpdateGuards(): void {
 
 const APPROVE_PRIORITY = -100 as HookPriority;
 const SOCKET_GUARDED = new Set(["AccountUpdate", "AccountOwnership", "ChatRoomCharacterUpdate", "ChatRoomCharacterItemUpdate"]);
-const SOCKET_MARK = Symbol("abyssalSealSocket");
-/** Payloads that went through ServerSend, with their message. */
-const approved = new WeakMap<object, string>();
+/**
+ * ModSDK hook for packets emitted directly through Socket.IO (bypassing ServerSend).
+ * Registered once ServerSocket exists; it participates in the shared ModSDK hook chain.
+ */
+let socketHookInstalled = false;
 
-/** Keeps the save and the strict mark; an edited save is a cheat when something is at stake. */
-function guardAccount(data: unknown): void {
-    const { saveEdited, markDropped } = guardAccountUpdate(data, {
-        key: MOD_KEY,
-        saved: lastSavedValue(),
-        markKey: STRICT_MARK_KEY,
-        permanent: modStorage.padlock.strictPermanent === true
-    });
-    if (markDropped) markPermanentStrict();
-    if (!saveEdited) return;
-    keepSavedValue();
-    if (playerLockGroups().length > 0 || modStorage.padlock.strict === true) block("save edit", Player);
-}
-
-/** Packets that take a protected padlock off. */
-function blockedPacket(command: string, data: unknown, via: string): boolean {
-    if (typeof data !== "object" || data === null) return false;
-    const payload = data as Record<string, unknown>;
-    if (command === "ChatRoomCharacterItemUpdate") {
-        const targetNumber = typeof payload.Target === "number" ? payload.Target : undefined;
-        const target = targetNumber === Player.MemberNumber ? Player : targetNumber !== undefined ? findCharacter(targetNumber) : null;
-        const group = payload.Group as Group | undefined;
-        if (target && isGroupProtected(group, target)) {
-            const settings = getPadlockSettings(target, group!);
-            const property = payload.Property as ItemPropertiesMinimized | undefined;
-            if (!settings || payload.Name !== settings.item.name || !property?.LockedBy) {
-                block(`${via} item packet bypass`, target);
-                return true;
-            }
-        }
-    } else if (command === "ChatRoomCharacterUpdate" && Array.isArray(payload.Appearance)) {
-        const target = characterFromUpdatePacket(payload);
-        if (target && hasProtectedPadlock(target) && stripsProtectedLockInBundle(target, payload.Appearance as BundleEntry[])) {
-            block(`${via} character packet bypass`, target);
-            return true;
-        }
-    }
-    return false;
-}
-
-type Socket = { emit: ((...args: unknown[]) => unknown) & { [SOCKET_MARK]?: true } };
-
-/** Packets sent straight to the socket skip ServerSend. */
 function guardSocket(): void {
-    const socket = (globalThis as { ServerSocket?: Socket | null }).ServerSocket;
-    if (!socket || typeof socket.emit !== "function" || socket.emit[SOCKET_MARK]) return;
-    const emit = socket.emit;
-    const guarded = function (this: unknown, message: unknown, ...args: unknown[]) {
-        const data = args[0];
+    if (socketHookInstalled) return;
+    socketHookInstalled = hookOptional("ServerSocket.emit", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        const [message, data] = args as [unknown, unknown];
         if (message === "AccountDifficulty" && lowersDifficulty(data)) {
             restoreDifficulty();
-            return this;
+            return;
         }
         if (typeof message === "string" && SOCKET_GUARDED.has(message) &&
             typeof data === "object" && data !== null && approved.get(data) !== message) {
             if (message === "AccountUpdate") guardAccount(data);
             else if (message === "AccountOwnership") {
-                if ((data as { Action?: unknown }).Action === "Break" && breakRefusal()) return this;
-            } else if (blockedPacket(message, data, "socket")) return this;
+                if ((data as { Action?: unknown }).Action === "Break" && breakRefusal()) return;
+            } else if (blockedPacket(message, data, "socket")) return;
         }
-        return emit.call(this, message, ...args);
-    } as Socket["emit"];
-    guarded[SOCKET_MARK] = true;
-    socket.emit = guarded;
+        return next(args);
+    });
 }
-
 type Difficulty = { Level: DifficultyLevel; LastChange?: number };
 let keptDifficulty: Difficulty | null = null;
 
@@ -336,6 +290,7 @@ function watchConsoleTampering(): void {
     keepDifficulty();
     setInterval(() => {
         guardSocket();
+        refreshUngarbledSettingGuard();
         keepSavedValue();
         keepDifficulty();
     }, 1_000);
@@ -356,7 +311,8 @@ function targetsOther(target: string): boolean {
 
 function registerCommandGuard(): void {
     hook("CommandExecute", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
-        const worn = playerLockGroups().map((group) => getPadlockSettings(Player, group));
+        const wornGroups = nonForeignPadlockGroups(Player);
+        const worn = wornGroups.map((group) => getPadlockSettings(Player, group));
         const enabled = !!modStorage.padlock.enabled;
         const command = blockedCommand(args[0], BLOCKED_CHEAT_COMMANDS, {
             padlockProtects: enabled && worn.some((settings) => settings?.preventCheatCommands),
@@ -364,7 +320,7 @@ function registerCommandGuard(): void {
             hidesInfo: worn.some((settings) => settings?.opaque || settings?.hideTimer),
             strict: modStorage.padlock.strict === true,
             // Nothing is blocked while no padlock is worn, even in strict mode.
-            wearsPadlock: playerLockGroups().length > 0,
+            wearsPadlock: wornGroups.length > 0,
             canLeave: playerCanLeave,
             targetsOther
         });
@@ -414,30 +370,92 @@ export function deafIsLocked(): boolean {
 interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }
 declare const PreferenceSubscreenImmersionCheckboxes: ImmersionCheckbox[] | undefined;
 
-/** BC's "Show ungarbled contents" box: off and greyed while deafened under a d-lock. */
-function lockUngarbledSetting(): void {
+interface ImmersionCheckboxGuard {
+    previousCheck?: PropertyDescriptor
+    previousDisabled?: PropertyDescriptor
+    checkOverride?: ImmersionCheckbox["check"]
+    disabledOverride?: ImmersionCheckbox["disabled"]
+    getCheck: () => ImmersionCheckbox["check"]
+    setCheck: (fn: ImmersionCheckbox["check"]) => void
+    getDisabled: () => NonNullable<ImmersionCheckbox["disabled"]>
+    setDisabled: (fn: ImmersionCheckbox["disabled"]) => void
+}
+const immersionCheckboxGuards = new WeakMap<object, ImmersionCheckboxGuard>();
+
+/**
+ * BC, WCE and both padlocks share this preference entry. Keep each previous
+ * accessor in the chain, and re-wrap if another addon redefines the descriptor
+ * after us. This avoids one addon's setter dropping the other addon's guard.
+ */
+export function refreshUngarbledSettingGuard(): void {
     if (typeof PreferenceSubscreenImmersionCheckboxes === "undefined") return;
     const entry = PreferenceSubscreenImmersionCheckboxes?.find((box) => box.label === "ShowUngarbledMessages");
     if (!entry) return;
-    let { check, disabled } = entry;
-    // WCE sets its own `disabled` later: kept behind ours.
-    Object.defineProperties(entry, {
-        check: {
+
+    let state = immersionCheckboxGuards.get(entry);
+    if (!state) {
+        state = {
+            getCheck: () => {
+                const descriptor = state!.previousCheck;
+                const base = state!.checkOverride ??
+                    (descriptor?.get ? descriptor.get.call(entry) : descriptor && "value" in descriptor ? descriptor.value : undefined);
+                return () => !deafIsLocked() && (typeof base === "function" ? base.call(entry) : true);
+            },
+            setCheck: (fn) => {
+                if (state!.previousCheck?.set) {
+                    state!.previousCheck.set.call(entry, fn);
+                    state!.checkOverride = undefined;
+                } else {
+                    state!.checkOverride = fn;
+                }
+            },
+            getDisabled: () => {
+                const descriptor = state!.previousDisabled;
+                const base = state!.disabledOverride ??
+                    (descriptor?.get ? descriptor.get.call(entry) : descriptor && "value" in descriptor ? descriptor.value : undefined);
+                return (disableButtons) => deafIsLocked() ||
+                    (typeof base === "function" ? base.call(entry, disableButtons) : disableButtons);
+            },
+            setDisabled: (fn) => {
+                if (state!.previousDisabled?.set) {
+                    state!.previousDisabled.set.call(entry, fn);
+                    state!.disabledOverride = undefined;
+                } else {
+                    state!.disabledOverride = fn;
+                }
+            }
+        };
+        immersionCheckboxGuards.set(entry, state);
+    }
+
+    const checkDescriptor = Object.getOwnPropertyDescriptor(entry, "check");
+    if (checkDescriptor?.get !== state.getCheck) {
+        state.previousCheck = checkDescriptor ?? { value: entry.check, writable: true, enumerable: true, configurable: true };
+        state.checkOverride = undefined;
+        Object.defineProperty(entry, "check", {
             configurable: true,
-            get: () => () => !deafIsLocked() && check(),
-            set: (fn: ImmersionCheckbox["check"]) => { check = fn; }
-        },
-        disabled: {
+            enumerable: checkDescriptor?.enumerable ?? true,
+            get: state.getCheck,
+            set: state.setCheck
+        });
+    }
+
+    const disabledDescriptor = Object.getOwnPropertyDescriptor(entry, "disabled");
+    if (disabledDescriptor?.get !== state.getDisabled) {
+        state.previousDisabled = disabledDescriptor ?? { value: entry.disabled, writable: true, enumerable: true, configurable: true };
+        state.disabledOverride = undefined;
+        Object.defineProperty(entry, "disabled", {
             configurable: true,
-            get: () => (disableButtons: boolean) => deafIsLocked() || (disabled ? disabled(disableButtons) : disableButtons),
-            set: (fn: ImmersionCheckbox["disabled"]) => { disabled = fn; }
-        }
-    });
+            enumerable: disabledDescriptor?.enumerable ?? true,
+            get: state.getDisabled,
+            set: state.setDisabled
+        });
+    }
 }
 
 /** Anti garble / anti deafen: drops the original text. */
 function registerSenseGuards(): void {
-    lockUngarbledSetting();
+    refreshUngarbledSettingGuard();
     // Gagged: no `Original` sent.
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];

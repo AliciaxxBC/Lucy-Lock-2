@@ -30,7 +30,8 @@ vi.mock("@/features/padlock/guards", () => ({
 vi.mock("@/features/padlock/registry", () => ({
     getPadlockSettings: () => ({ preventCheatButtons: true, item: { name: "LeatherCuffs" } }),
     hasKeyToPadlock: () => false,
-    playerLockGroups: () => ["ItemArms"],
+    playerLockGroups: () => ["ItemArms", "ItemMouth", "ItemEars"],
+    nonForeignPadlockGroups: () => ["ItemArms", "ItemMouth", "ItemEars"],
     playerCheatsBlocked: () => false
 }));
 vi.mock("@/features/padlock/collarLock", () => ({ breakRefusal: () => null }));
@@ -38,7 +39,7 @@ vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 vi.mock("@/sdk/characters", () => ({ findCharacter: () => null, nickname: () => "Tester" }));
 vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 
-const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
+const { registerAntiCheat, refreshUngarbledSettingGuard } = await import("@/features/padlock/antiCheat");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 const { modStorage } = await import("@/storage");
 
@@ -48,11 +49,13 @@ const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
 const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
 const ungarbledBox = { label: "ShowUngarbledMessages", check: () => true, disabled: (disable: boolean) => disable };
+const socketEmit = vi.fn();
 
 beforeAll(() => {
     Object.assign(globalThis, {
         PreferenceSubscreenImmersionCheckboxes: [ungarbledBox],
         Player: player,
+        ServerSocket: { emit: socketEmit },
         ServerPlayerIsInChatRoom: () => true,
         InventoryGet: (_c: unknown, group: string) => ({ Asset: { Name: "Previous" }, group }),
         InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
@@ -61,6 +64,58 @@ beforeAll(() => {
         ChatRoomRegisterMessageHandler: (handler: { Priority: number; Callback: MessageCallback }) => messageHandlers.push(handler)
     });
     registerAntiCheat();
+});
+
+
+describe("shared ModSDK game-function hooks", () => {
+    it("registers the direct socket guard as a ModSDK hook instead of replacing emit", () => {
+        expect(hooks.has("ServerSocket.emit")).toBe(true);
+        expect((globalThis as any).ServerSocket.emit).toBe(socketEmit);
+        const next = vi.fn(() => "next-result");
+        expect(hooks.get("ServerSocket.emit")!(["OtherEvent", {}], next)).toBe("next-result");
+        expect(next).toHaveBeenCalledOnce();
+    });
+});
+
+describe("shared ungarbled-message preference composition", () => {
+    it("keeps both addon guards after another addon wraps the same checkbox and WCE updates it", () => {
+        let divineBlocked = false;
+        let divineCheck = ungarbledBox.check;
+        let divineDisabled = ungarbledBox.disabled;
+        Object.defineProperties(ungarbledBox, {
+            check: {
+                configurable: true,
+                get: () => () => !divineBlocked && divineCheck(),
+                set: (fn: () => boolean) => { divineCheck = fn; }
+            },
+            disabled: {
+                configurable: true,
+                get: () => (disableButtons: boolean) => divineBlocked || (divineDisabled ? divineDisabled(disableButtons) : disableButtons),
+                set: (fn: (disableButtons: boolean) => boolean) => { divineDisabled = fn; }
+            }
+        });
+
+        refreshUngarbledSettingGuard();
+        divineBlocked = true;
+        expect(ungarbledBox.check()).toBe(false);
+        expect(ungarbledBox.disabled(false)).toBe(true);
+
+        // A later WCE assignment must flow through the previous addon's setter.
+        ungarbledBox.check = () => true;
+        ungarbledBox.disabled = () => false;
+        expect(ungarbledBox.check()).toBe(false);
+        expect(ungarbledBox.disabled(false)).toBe(true);
+
+        divineBlocked = false;
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        expect(ungarbledBox.check()).toBe(false);
+        expect(ungarbledBox.disabled(false)).toBe(true);
+
+        senses.deaf = 0;
+        expect(ungarbledBox.check()).toBe(true);
+        expect(ungarbledBox.disabled(false)).toBe(false);
+    });
 });
 
 describe("external wardrobe guard", () => {

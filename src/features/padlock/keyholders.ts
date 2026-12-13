@@ -11,8 +11,9 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { eventTime } from "./clock";
+import { isForeignLockedItem } from "./marker";
 import { playerEventLog } from "./eventLog";
-import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
+import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, nonForeignPadlockGroups } from "./registry";
 import { relationshipBetween, relationshipWithPlayer } from "./relations";
 import { sendPadlockUpdate } from "./network";
 import { hasPermanentStrictMark } from "./strictMark";
@@ -34,7 +35,7 @@ const CLOCK_MARGIN = 2 * 60_000;
 
 /** Keyholders, owner, lovers, and anyone who appears in the log. */
 function mayReadLog(reader: Character): boolean {
-    if (playerLockGroups().some((group) => holdsKeyTo(group, reader, Player))) return true;
+    if (nonForeignPadlockGroups(Player).some((group) => holdsKeyTo(group, reader, Player))) return true;
     const relation = relationshipBetween(reader, Player);
     if (relation.isOwner || relation.isLover) return true;
     return playerEventLog().some((event) => event.by === reader.MemberNumber);
@@ -43,7 +44,7 @@ function mayReadLog(reader: Character): boolean {
 /** Same readers as `mayReadLog`, for a member who may be in another room. */
 export function eventLogFor(member: number): PadlockEvent[] | undefined {
     const relation = relationshipWithPlayer(member);
-    const allowed = playerLockGroups().some((group) => memberHoldsKeyTo(group, member)) ||
+    const allowed = nonForeignPadlockGroups(Player).some((group) => memberHoldsKeyTo(group, member)) ||
         relation.isOwner || relation.isLover || playerEventLog().some((event) => event.by === member);
     return allowed ? [...playerEventLog()] : undefined;
 }
@@ -67,7 +68,7 @@ function registerWearerRequests(): void {
         const removals = removalEvents(data?.groups, data?.since);
         return removals ? { log: removals } : undefined;
     });
-    onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: playerLockGroups().length }));
+    onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: nonForeignPadlockGroups(Player).length }));
 }
 
 /** `null` on no answer or refusal. `about` gets those padlocks' removals even without a key. */
@@ -167,7 +168,7 @@ type RelockResult = "sent" | "not_allowed" | "slot_taken" | "already_locked";
 /** Locks locally; the caller sends the appearance. */
 function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock, settings: Promise<boolean>[]): RelockResult {
     let item = InventoryGet(wearer, group);
-    if (item && item.Asset.Name !== padlock.item) return "slot_taken";
+    if (item && (item.Asset.Name !== padlock.item || isForeignLockedItem(item))) return "slot_taken";
     if (item?.Property?.LockedBy) return "already_locked";
     if (!item) {
         item = putItemBack(wearer, group, padlock);

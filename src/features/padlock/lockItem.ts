@@ -4,7 +4,7 @@ import { BaseLock, resolveSafeBaseLock } from "@/core/roles";
 import type { SavedItem } from "@/core/types";
 import { debounce } from "@/utils/hooks";
 import { runInternal, suppressSelfSync } from "./guards";
-import { mark } from "./marker";
+import { isForeignLockedItem, mark } from "./marker";
 import { detachFromSync, getPadlockSettings, getSavedItemData, playerLocks } from "./registry";
 import { effectiveLockMemberNumber, wearerLockState } from "./relations";
 import { logger } from "@/sdk/log";
@@ -41,7 +41,7 @@ export function ensureValidatedLock(item: Item, group: Group, owner: number, req
 export function applyEffectiveBaseLock(group: Group): boolean {
     const item = InventoryGet(Player, group);
     const settings = getPadlockSettings(Player, group);
-    if (!item || !settings || !playerLocks()[group] || item.Asset.Name !== settings.item.name) return false;
+    if (!item || isForeignLockedItem(item) || !settings || !playerLocks()[group] || item.Asset.Name !== settings.item.name) return false;
 
     mark(item);
     const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));

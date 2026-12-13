@@ -2,11 +2,30 @@
 import { BaseLock, isBaseLock } from "@/core/roles";
 
 export function isMarked(item: Item | null | undefined): boolean {
-    return item?.Property?.AbyssalSeal === true;
+    // The old Divine Padlock marker takes precedence if a legacy hook left both flags on one item.
+    return item?.Property?.AbyssalSeal === true && item.Property.UltimatePadlock !== true;
+}
+
+/** Detect a foreign marker or a base lock without our explicit item marker. */
+export function isForeignLockProperties(property: unknown): boolean {
+    if (typeof property !== "object" || property === null) return false;
+    const value = property as Record<string, unknown>;
+    return value.UltimatePadlock === true || (!!value.LockedBy && value.AbyssalSeal !== true);
+}
+
+/** A saved look can outlive its item: never recreate an item with a foreign lock identity. */
+export function isForeignSavedItem(saved: { property?: unknown } | null | undefined): boolean {
+    return !!saved && isForeignLockProperties(saved.property);
+}
+
+/** A locked item without our exclusive marker belongs to another lock system. Never claim it. */
+export function isForeignLockedItem(item: Item | null | undefined): boolean {
+    return !!item && (isForeignLockProperties(item.Property) || (!!item.Property?.LockedBy && !isMarked(item)));
 }
 
 export function mark(item: Item): void {
     item.Property ??= {};
+    if (item.Property.UltimatePadlock === true) return;
     item.Property.AbyssalSeal = true;
 }
 
@@ -14,7 +33,7 @@ export function unmark(item: Item | null | undefined): void {
     if (item?.Property) delete item.Property.AbyssalSeal;
 }
 
-/** Base locks Abyssal Seal disguises itself as. */
+/** Bondage Club base-lock types; they are not addon identity. */
 export function hasBaseLock(item: Item | null | undefined): boolean {
     return isBaseLock(item?.Property?.LockedBy);
 }

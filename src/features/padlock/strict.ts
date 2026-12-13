@@ -8,7 +8,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
+import { holdsKeyTo, memberHoldsKeyTo, nonForeignPadlockGroups } from "./registry";
 import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
 
 const STRICT_REQUEST = "abyssalSeal.strictControl";
@@ -24,7 +24,7 @@ const isStrictAction = (value: unknown): value is StrictAction => STRICT_ACTIONS
 type StrictAnswer = { result: "ok" | "pending" | "refused" };
 
 /** A key to a padlock worn right now, a role key included (checked on the wearer's own data). */
-const holdsWornKey = (member: number) => playerLockGroups().some((group) => memberHoldsKeyTo(group, member));
+const holdsWornKey = (member: number) => nonForeignPadlockGroups(Player).some((group) => memberHoldsKeyTo(group, member));
 
 export function playerStrictState(): StrictState {
     return modStorage.padlock;
@@ -34,7 +34,7 @@ export function playerStrictContext(): StrictContext {
     return {
         self: Player.MemberNumber,
         now: trustedNow(),
-        wearsPadlocks: playerLockGroups().length > 0,
+        wearsPadlocks: nonForeignPadlockGroups(Player).length > 0,
         isOwner: (member) => Player.IsOwnedByMemberNumber(member),
         isFullOwner: (member) => Player.IsOwnedByMemberNumber(member) && Player.IsFullyOwned()
     };

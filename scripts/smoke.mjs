@@ -49,9 +49,42 @@ const requiredIdentity = [
     "as-"
 ];
 for (const item of requiredIdentity) if (!bundleCode.includes(item)) errors.push("runtime bundle is missing isolated identifier: " + item);
-for (const item of ["ULTIMATE_PADLOCK", "UltimatePadlock", "up-"]) {
+for (const item of ["ULTIMATE_PADLOCK", "UltimatePadlockStrict", "up-"]) {
     if (bundleCode.includes(item)) errors.push("runtime bundle still contains shared Divine Padlock identifier: " + item);
 }
+
+const integrationSource = fs.readFileSync("src/features/padlock/integration.ts", "utf8");
+const inspectSource = fs.readFileSync("src/features/padlock/inspect.ts", "utf8");
+const antiCheatSource = fs.readFileSync("src/features/padlock/antiCheat.ts", "utf8");
+const markerSource = fs.readFileSync("src/features/padlock/marker.ts", "utf8");
+const registrySource = fs.readFileSync("src/features/padlock/registry.ts", "utf8");
+const enforcementSource = fs.readFileSync("src/features/padlock/enforcement.ts", "utf8");
+const lockItemSource = fs.readFileSync("src/features/padlock/lockItem.ts", "utf8");
+const startupSource = fs.readFileSync("src/features/padlock/index.ts", "utf8");
+const remoteDraftSource = fs.readFileSync("src/features/remoteControl/padlockChanges.ts", "utf8");
+const remoteUndoSource = fs.readFileSync("src/features/remoteControl/undo.ts", "utf8");
+
+if (/Player\.CanChangeOwnClothes\s*=/.test(integrationSource)) errors.push("Abyssal source directly replaces Player.CanChangeOwnClothes");
+if (/socket\.emit\s*=/.test(antiCheatSource)) errors.push("Abyssal source directly replaces ServerSocket.emit");
+if (!integrationSource.includes('hookOptional("Player.CanChangeOwnClothes"')) errors.push("shared wardrobe method is not installed through ModSDK");
+if (!integrationSource.includes('hook("DialogCanUnlock", HookPriority.TOP')) errors.push("Abyssal lock permission does not take precedence on its own marked item");
+if (!integrationSource.includes('hook("DialogCanInspectLock", HookPriority.TOP')) errors.push("Abyssal inspect decision can be overridden by a foreign lock handler");
+if (!integrationSource.includes('hook("DialogExtendItem", HookPriority.TOP')) errors.push("Abyssal item-menu inspect routing is not first for its own marker");
+if (!inspectSource.includes('hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.TOP')) errors.push("Abyssal base-lock inspect routing can be captured by a foreign addon");
+if (!antiCheatSource.includes('hookOptional("ServerSocket.emit"')) errors.push("socket guard is not installed through ModSDK");
+if (!antiCheatSource.includes("immersionCheckboxGuards = new WeakMap")) errors.push("shared ShowUngarbledMessages wrapper registry is missing");
+if (!antiCheatSource.includes("refreshUngarbledSettingGuard();")) errors.push("shared preference wrapper is not refreshed after addon redefinitions");
+if (integrationSource.includes("markRemoteLocks") || integrationSource.includes("markAllRemoteLocks")) errors.push("remote sync still infers Abyssal ownership from slot/item name");
+if (!markerSource.includes("item.Property.UltimatePadlock !== true")) errors.push("Divine marker precedence is missing");
+if (!registrySource.includes("return !!item && isMarked(item) && hasBaseLock(item);")) errors.push("Abyssal lock predicate is not marker-only");
+if (registrySource.includes("getPadlockSettings(target, groupOf(item))?.item.name === item.Asset.Name")) errors.push("old base-lock plus slot/name ownership fallback remains");
+if (enforcementSource.includes("mark(current)")) errors.push("watchdog can still promote an unmarked item to an Abyssal lock");
+if (!lockItemSource.includes("isForeignLockedItem(item)")) errors.push("base-lock reconciliation can still change a foreign item");
+if (!markerSource.includes("isForeignSavedItem")) errors.push("saved foreign lock identity is not detected");
+if (!startupSource.includes("isForeignLockedItem(current)") || !startupSource.includes("isForeignSavedItem(savedEntry?.item)")) errors.push("startup reconciliation can still claim a foreign locked item or saved snapshot");
+if (!enforcementSource.includes("nonForeignPadlockGroups(Player).filter")) errors.push("remote wardrobe guard does not exclude foreign locks");
+if (!remoteDraftSource.includes("!isMarked(item) || !hasBaseLock(item)")) errors.push("remote draft does not validate the Abyssal item marker");
+if (!remoteUndoSource.includes("property.LockMemberNumber ?? null") || !remoteUndoSource.includes("addonMarkers")) errors.push("remote undo does not compare addon lock identity");
 
 const downloadDoc = fs.readFileSync("DOWNLOAD.md", "utf8");
 if (!downloadDoc.includes("Latest version:** " + packageData.version)) errors.push("DOWNLOAD.md version does not match package.json");

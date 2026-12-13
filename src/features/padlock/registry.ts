@@ -6,7 +6,7 @@ import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/
 import { modStorage, storageOf } from "@/storage";
 import { eventTime, trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { groupOf, hasBaseLock, isMarked, lockedBy, mark } from "./marker";
+import { groupOf, hasBaseLock, isForeignLockedItem, isForeignSavedItem, isMarked, lockedBy } from "./marker";
 import { baseLockChangeContext, relationshipBetween, relationshipWithPlayer } from "./relations";
 
 type Group = AssetGroupItemName;
@@ -19,8 +19,19 @@ export function playerLockGroups(): Group[] {
     return Object.keys(modStorage.padlock.locks ?? {}) as Group[];
 }
 
+/** Stored Abyssal slots that are not currently occupied by a foreign base lock. */
+export function nonForeignPadlockGroups(target: Character | null | undefined): Group[] {
+    const storage = storageOf(target);
+    if (!target || !storage) return [];
+    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).filter((group) => {
+        const entry = storage.padlock.locks?.[group];
+        return !isForeignSavedItem(entry?.item) && !isForeignLockedItem(InventoryGet(target, group));
+    });
+}
+
 export function playerCheatsBlocked(): boolean {
-    const groups = playerLockGroups();
+    // A foreign lock occupying the same slot must never inherit Abyssal Seal protections.
+    const groups = nonForeignPadlockGroups(Player);
     if (groups.length === 0) return false;
     if (modStorage.padlock.strict === true) return true;
     return !!modStorage.padlock.enabled && groups.some((group) => getPadlockSettings(Player, group)?.preventCheatCommands);
@@ -37,12 +48,9 @@ export function getPadlockSettings(target: Character | null | undefined, group: 
     return storage.padlock.strict ? { ...settings, preventCheatButtons: true, preventCheatCommands: true } : settings;
 }
 
-/** Marker, or a base lock matching a known entry. */
-export function isAbyssalSealLock(item: Item | null | undefined, target?: Character | null): boolean {
-    if (!item) return false;
-    if (isMarked(item)) return true;
-    if (!target || !hasBaseLock(item)) return false;
-    return getPadlockSettings(target, groupOf(item))?.item.name === item.Asset.Name;
+/** Only the explicit item marker identifies an Abyssal Seal; a base-lock type is not identity. */
+export function isAbyssalSealLock(item: Item | null | undefined, _target?: Character | null): boolean {
+    return !!item && isMarked(item) && hasBaseLock(item);
 }
 
 /** The synced config if any, else the padlock entry. */
@@ -99,7 +107,7 @@ function holdsKeyAs(group: Group, member: number, wearer: Character, relationshi
 function outfitLocked(wearer: Character, holdsKey: (group: Group) => boolean): boolean {
     const storage = storageOf(wearer);
     if (!storage?.padlock.enabled) return false;
-    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).some((group) =>
+    return nonForeignPadlockGroups(wearer).some((group) =>
         !!getPadlockSettings(wearer, group)?.lockOutfit && !holdsKey(group));
 }
 

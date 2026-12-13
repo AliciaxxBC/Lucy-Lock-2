@@ -10,8 +10,8 @@ import { applyEffectiveBaseLock, buildRestoredItem, copyRestoredProperties, ensu
 import { announce, repeated } from "./announce";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
-import { canPutPadlockOn, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, playerLocks, registerPadlock, removePadlockEntry, playerOutfitLockedFor, detachFromSync } from "./registry";
+import { groupOf, hasBaseLock, isForeignLockedItem, isForeignSavedItem, isMarked, unmark } from "./marker";
+import { canPutPadlockOn, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, nonForeignPadlockGroups, playerLocks, registerPadlock, removePadlockEntry, playerOutfitLockedFor, detachFromSync } from "./registry";
 import { relationshipWithPlayer, wearerLockState } from "./relations";
 import { clothesChangedSince, clothingBundle, putClothesBack, putMissingClothesBack, wornState, type WornState } from "./worn";
 import { trackOnlineTime } from "./onlineTimer";
@@ -43,8 +43,11 @@ function tryRegisterPendingPadlock(group: Group): boolean {
     }
     const item = InventoryGet(Player, group);
     const lockMember = item?.Property?.LockMemberNumber;
-    if (!item || !hasBaseLock(item) || (lockMember && lockMember !== pending.ownerId)) return false;
-    mark(item);
+    if (isForeignLockedItem(item)) {
+        pendingRemotePadlocks.delete(group);
+        return false;
+    }
+    if (!item || !isMarked(item) || !hasBaseLock(item) || (lockMember && lockMember !== pending.ownerId)) return false;
     pendingRemotePadlocks.delete(group);
     registerPadlock(group, pending.ownerId);
     saveStorage();
@@ -60,7 +63,7 @@ export function forgetPendingPadlock(group: Group): void {
  * Padlocked slots they have no key to stay as they are.
  */
 export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): void {
-    const guarded = new Set<string>(playerLockGroups().filter((group) => !memberHoldsKeyTo(group, controller)));
+    const guarded = new Set<string>(nonForeignPadlockGroups(Player).filter((group) => !memberHoldsKeyTo(group, controller)));
     const kept = guarded.size === 0 ? bundle : [
         ...bundle.filter((entry) => !guarded.has(entry.Group)),
         ...ServerAppearanceBundle(Player.Appearance).filter((entry) => guarded.has(entry.Group))
@@ -75,7 +78,7 @@ export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): 
 function acceptKeyholderChanges(controller: number): void {
     const locks = playerLocks();
     let changed = false;
-    for (const group of playerLockGroups()) {
+    for (const group of nonForeignPadlockGroups(Player)) {
         const settings = getPadlockSettings(Player, group);
         if (!settings || !memberHoldsKeyTo(group, controller)) continue;
         const current = InventoryGet(Player, group);
@@ -115,9 +118,8 @@ let checking = false;
 function isSlotIntact(current: Item | null, settings: PadlockSettings, baseLock: BaseLock): { intact: boolean; lockIntact: boolean; nameSame: boolean } {
     const saved = settings.item;
     const nameSame = current?.Asset?.Name === saved.name;
-    const lockIntact = nameSame && current?.Property?.LockedBy === baseLock;
+    const lockIntact = nameSame && current?.Property?.LockedBy === baseLock && isMarked(current) && hasBaseLock(current);
     if (!current || !lockIntact) return { intact: false, lockIntact, nameSame };
-    mark(current);
     const intact =
         colorsEqual(current.Color, saved.color) &&
         craftsEqual(current.Craft, saved.craft) &&
@@ -245,7 +247,22 @@ export function checkPadlocks(source: Character | null, forceRestore = false, se
         for (const group of playerLockGroups()) {
             const settings = getPadlockSettings(Player, group);
             if (!settings) continue;
+            if (isForeignSavedItem(settings.item)) {
+                removePadlockEntry(group, { kind: "released_invalid" });
+                changedByOthers.delete(group);
+                forgetPendingPadlock(group);
+                storageChanged = true;
+                continue;
+            }
             const current = InventoryGet(Player, group);
+            // A base-locked item without our marker belongs to another addon or BC: leave it untouched.
+            if (isForeignLockedItem(current)) {
+                removePadlockEntry(group, { kind: "released_invalid" });
+                changedByOthers.delete(group);
+                forgetPendingPadlock(group);
+                storageChanged = true;
+                continue;
+            }
             const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
             if (settings.baseLock && baseLock !== settings.baseLock) {
                 const entry = detachFromSync(group);
@@ -347,7 +364,8 @@ export function restoreOutfit(state: WornState): boolean {
 }
 
 function outfitLockActive(): boolean {
-    return !!modStorage.padlock.enabled && playerLockGroups().some((group) => !!getPadlockSettings(Player, group)?.lockOutfit);
+    return !!modStorage.padlock.enabled && playerLockGroups().some((group) =>
+        !isForeignLockedItem(InventoryGet(Player, group)) && !!getPadlockSettings(Player, group)?.lockOutfit);
 }
 
 /** Dropped once no lock holds the outfit. */
@@ -413,11 +431,26 @@ function expireTimers(): void {
     const now = trustedNow();
     if (now === null) return;
     let unlocked = false;
+    let storageChanged = false;
     for (const group of playerLockGroups()) {
         const settings = getPadlockSettings(Player, group);
         const unlockTime = settings?.unlockTime;
+        if (settings && isForeignSavedItem(settings.item)) {
+            removePadlockEntry(group, { kind: "released_invalid" });
+            forgetPendingPadlock(group);
+            tamperedSince.delete(group);
+            storageChanged = true;
+            continue;
+        }
         const item = InventoryGet(Player, group);
-        if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
+        if (isForeignLockedItem(item)) {
+            removePadlockEntry(group, { kind: "released_invalid" });
+            forgetPendingPadlock(group);
+            tamperedSince.delete(group);
+            storageChanged = true;
+            continue;
+        }
+        if (!item || !isMarked(item) || !hasBaseLock(item) || !unlockTime || new Date(unlockTime).getTime() > now) continue;
         if (settings.onlineTimer && !ServerIsConnected) continue;
         const remove = !!settings.removeOnTimer;
         announceUnlocked(itemDisplayName(item), remove);
@@ -427,6 +460,7 @@ function expireTimers(): void {
         runInternal(() => remove ? InventoryRemove(Player, group, false) : InventoryUnlock(Player, group));
         unlocked = true;
     }
+    if (storageChanged) scheduleSave(250);
     if (unlocked) {
         scheduleSave(250);
         scheduleAppearancePush(250);
@@ -438,12 +472,27 @@ function watchTampering(): void {
     if (!ServerPlayerIsInChatRoom() || checking || isSelfSyncSuppressed() || !isExternalContext()) return;
     const now = Date.now();
     let restore = false;
+    let storageChanged = false;
     for (const group of playerLockGroups()) {
         const settings = getPadlockSettings(Player, group);
         if (!settings) continue;
+        if (isForeignSavedItem(settings.item)) {
+            removePadlockEntry(group, { kind: "released_invalid" });
+            forgetPendingPadlock(group);
+            tamperedSince.delete(group);
+            storageChanged = true;
+            continue;
+        }
         const item = InventoryGet(Player, group);
+        if (isForeignLockedItem(item)) {
+            removePadlockEntry(group, { kind: "released_invalid" });
+            forgetPendingPadlock(group);
+            tamperedSince.delete(group);
+            storageChanged = true;
+            continue;
+        }
         const expected = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
-        const tampered = !item || item.Asset?.Name !== settings.item.name || item.Property?.LockedBy !== expected;
+        const tampered = !item || !isMarked(item) || !hasBaseLock(item) || item.Asset?.Name !== settings.item.name || item.Property?.LockedBy !== expected;
         if (!tampered) {
             tamperedSince.delete(group);
             continue;
@@ -455,6 +504,7 @@ function watchTampering(): void {
             restore = true;
         }
     }
+    if (storageChanged) scheduleSave(250);
     if (restore) checkPadlocks(null, false);
 }
 

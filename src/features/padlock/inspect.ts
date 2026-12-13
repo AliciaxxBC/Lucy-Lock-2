@@ -4,7 +4,6 @@ import { PadlockEditorScreen } from "@/ui/screens/PadlockEditorScreen";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { getPadlockSettings, isAbyssalSealLock } from "./registry";
 import { sendPutPadlock } from "./network";
-import { markRemoteLocks } from "./integration";
 import { logger } from "@/sdk/log";
 import { t } from "@/i18n";
 import { sendLocal } from "@/sdk/messaging";
@@ -40,6 +39,7 @@ export async function inspectPadlock(): Promise<void> {
     const focusGroup = target?.FocusGroup;
     if (opening || !target || !focusGroup) return;
     const group = focusGroup.Name as Group;
+    if (!isAbyssalSealLock(InventoryGet(target, group), target)) return;
     opening = true;
     const remote = remoteControlState.interacting && target === remoteControlState.target;
     try {
@@ -66,7 +66,6 @@ export async function inspectPadlock(): Promise<void> {
             DialogLeave();
             return;
         }
-        markRemoteLocks(target);
         if (remote) remoteControlState.inspecting = group;
         await CommonSetScreen("Character", INSPECT_SCREEN_NAME as ModuleScreens["Character"]);
         DialogLeave();
@@ -85,11 +84,11 @@ export function registerInspectScreen(): void {
     screen[`${INSPECT_SCREEN_NAME}Load`] = () => {
         const target = CharacterGetCurrent();
         const focusGroup = target?.FocusGroup;
-        if (!target || !focusGroup || !getPadlockSettings(target, focusGroup.Name as Group)) {
+        if (!target || !focusGroup || !getPadlockSettings(target, focusGroup.Name as Group) ||
+            !isAbyssalSealLock(InventoryGet(target, focusGroup.Name as Group), target)) {
             returnFromInspectScreen();
             return;
         }
-        markRemoteLocks(target);
         openScreen(new PadlockEditorScreen({ mode: "inspect", group: focusGroup, target }));
     };
     screen[`${INSPECT_SCREEN_NAME}Run`] = () => currentScreen()?.run();
@@ -111,10 +110,11 @@ export function registerInspectScreen(): void {
     });
 
     // Clicking our padlock in the item menu opens the inspect screen.
-    hook("DialogExtendItem", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    hook("DialogExtendItem", HookPriority.TOP, (args, next) => {
         const [, sourceItem] = args;
-        if (opensInspectScreen(sourceItem, CharacterGetCurrent())) {
-            void inspectPadlock();
+        const target = CharacterGetCurrent();
+        if (isAbyssalSealLock(sourceItem, target)) {
+            if (opensInspectScreen(sourceItem, target)) void inspectPadlock();
             return;
         }
         return next(args);
@@ -122,11 +122,11 @@ export function registerInspectScreen(): void {
 
     // Fallback for BC's base-lock screen; since R134 `...DrawHook` is captured by reference, so hook `...Draw`.
     for (const lock of BASE_LOCKS) {
-        hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.ADD_BEHAVIOR, (args, next) => {
+        hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.TOP, (args, next) => {
             const C = CharacterGetCurrent();
             const item = C?.FocusGroup ? InventoryGet(C, C.FocusGroup.Name) : null;
-            if (opensInspectScreen(item, C)) {
-                void inspectPadlock();
+            if (isAbyssalSealLock(item, C)) {
+                if (opensInspectScreen(item, C)) void inspectPadlock();
                 return;
             }
             return next(args);
