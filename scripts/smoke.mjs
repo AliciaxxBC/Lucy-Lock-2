@@ -21,8 +21,8 @@ const requiredHeader = [
     "// @match        https://bondageprojects.com/R*",
     "// @match        https://bondage-europe.com/R*",
     "// @match        https://bondage-asia.com/club/R*",
-    "// @updateURL    https://aliciaxxbc.github.io/Lucy-Lock-2/abyssal-seal.user.js",
-    "// @downloadURL  https://aliciaxxbc.github.io/Lucy-Lock-2/abyssal-seal.user.js"
+    "// @updateURL    https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js",
+    "// @downloadURL  https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js"
 ];
 for (const item of requiredHeader) if (!header.includes(item)) errors.push("userscript header is missing: " + item);
 if (header.includes("@require")) errors.push("standalone userscript must not use @require");
@@ -42,6 +42,7 @@ const sandbox = {
     GameKeyDown: noop,
     ChatRoomRegisterMessageHandler: noop,
     ServerAccountBeep: noop,
+    ServerSend: noop,
     CommonGetFontName: () => "Arial",
     ServerIsLoggedInAsync: () => new Promise(noop),
     document: { head: { appendChild: noop }, createElement: () => ({ style: {}, setAttribute: noop, append: noop }) }
