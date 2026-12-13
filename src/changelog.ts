@@ -12,6 +12,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.26.1",
+        changes: [
+            "Standalone Violentmonkey and Tampermonkey userscript; FUSAM is not required.",
+            "Abyssal Seal branding and deep-ocean interface theme.",
+            "Anonymous usage telemetry from the original Divine Padlock project is disabled."
+        ]
+    },
+    {
         version: "1.26.0",
         changes: [
             "New /help dlock: every Divine Padlock command.",

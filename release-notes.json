@@ -1,0 +1,10 @@
+{
+  "version": "1.26.1",
+  "changes": [
+    "Added a complete, self-contained Violentmonkey/Tampermonkey userscript; FUSAM is not required.",
+    "Added a standard userscript header with Bondage Club domain matches, page injection, and automatic update/download URLs.",
+    "Added a versioned download note and a separate Abyssal Lock usage guide.",
+    "Retained the existing lock storage key, item asset identifier, network protocol, and gameplay handlers.",
+    "Disabled the original upstream anonymous usage-count telemetry."
+  ]
+}
