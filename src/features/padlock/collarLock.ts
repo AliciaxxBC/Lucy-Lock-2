@@ -243,6 +243,6 @@ export function registerCollarLock(): void {
     onRemoteStorage((sender) => {
         const member = sender.MemberNumber;
         if (typeof member !== "number") return;
-        rememberSub(member, sender.UltimatePadlock?.padlock.collarLockedTo === Player.MemberNumber && fullyOwnedByPlayer(sender));
+        rememberSub(member, sender.AbyssalSeal?.padlock.collarLockedTo === Player.MemberNumber && fullyOwnedByPlayer(sender));
     });
 }
