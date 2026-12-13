@@ -68,7 +68,7 @@ Remote requests, padlock configuration updates, combination verification and con
 - **Both players need the mod for remote operations:** if a keyholder's request, update, combination check or consent prompt times out, check that both players have Abyssal Seal enabled and are using compatible versions.
 - **Keep the script enabled:** turning off or removing the userscript while wearing a lock can prevent local restoration and messaging. Keyholder alerts may report that the mod stopped responding, but they cannot force a browser to run it.
 - **Game updates can break hooks:** Bondage Club updates may rename or change game functions. If the addon stops loading after a game update, check the repository's issues and release notes before relying on the lock.
-- **Avoid duplicate installs:** do not run the old Divine Padlock script, a legacy loader and Abyssal Seal simultaneously. Duplicate hooks can conflict.
+- **Avoid duplicate installs:** run only one copy of Abyssal Seal. Divine Padlock can remain enabled alongside it.
 - **Extension settings missing:** confirm that the current page is on a supported Bondage Club domain, Violentmonkey shows Abyssal Seal as enabled, and the page was reloaded after installation. On Chromium browsers, ensure the browser's userscript permission is enabled.
 - **In-game verification:** automated type checks and smoke tests can verify the built script and Mod SDK registration, but they cannot simulate all Bondage Club menus, other players, or real lock/unlock flows. Test with consenting accounts before relying on a configuration.
 
