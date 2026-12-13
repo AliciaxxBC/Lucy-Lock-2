@@ -61,8 +61,8 @@ const enforcementSource = fs.readFileSync("src/features/padlock/enforcement.ts",
 const remoteDraftSource = fs.readFileSync("src/features/remoteControl/padlockChanges.ts", "utf8");
 const remoteUndoSource = fs.readFileSync("src/features/remoteControl/undo.ts", "utf8");
 
-if (/Player\\.CanChangeOwnClothes\\s*=/.test(integrationSource)) errors.push("Abyssal source directly replaces Player.CanChangeOwnClothes");
-if (/socket\\.emit\\s*=/.test(antiCheatSource)) errors.push("Abyssal source directly replaces ServerSocket.emit");
+if (/Player\.CanChangeOwnClothes\s*=/.test(integrationSource)) errors.push("Abyssal source directly replaces Player.CanChangeOwnClothes");
+if (/socket\.emit\s*=/.test(antiCheatSource)) errors.push("Abyssal source directly replaces ServerSocket.emit");
 if (!integrationSource.includes('hookOptional("Player.CanChangeOwnClothes"')) errors.push("shared wardrobe method is not installed through ModSDK");
 if (!antiCheatSource.includes('hookOptional("ServerSocket.emit"')) errors.push("socket guard is not installed through ModSDK");
 if (integrationSource.includes("markRemoteLocks") || integrationSource.includes("markAllRemoteLocks")) errors.push("remote sync still infers Abyssal ownership from slot/item name");
