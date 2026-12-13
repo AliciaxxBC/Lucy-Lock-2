@@ -21,7 +21,7 @@ import { returnFromInspectScreen } from "@/features/padlock/inspect";
 import { fetchRemoteEventLog, hasRemoteSync, isPadlockDraft, isRemoteTarget, pendingPadlockSettings, queuePadlockRemoval, queuePadlockSync, queuePadlockUpdate, verifyRemoteCombination } from "@/features/remoteControl/padlockChanges";
 import { fetchEventLog } from "@/features/padlock/keyholders";
 import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
-import { canSetKeyHolderRoleOn, canUseBaseLockOn, getPadlockSettings, hasKeyToPadlock, hasSoleKey, isGroupSyncedWithConfig, isSelfPlaced, isUltimatePadlock, selfSetupEndsAt } from "@/features/padlock/registry";
+import { canSetKeyHolderRoleOn, canUseBaseLockOn, getPadlockSettings, hasKeyToPadlock, hasSoleKey, isGroupSyncedWithConfig, isSelfPlaced, isAbyssalSealLock, selfSetupEndsAt } from "@/features/padlock/registry";
 import { t } from "@/i18n";
 import { assetDisplayName, findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
 import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
@@ -910,7 +910,7 @@ export class PadlockEditorScreen extends Screen {
         for (const group of AssetGroup) {
             if (!Array.isArray(group.Zone) || !group.IsItem()) continue;
             const item = InventoryGet(this.target, group.Name);
-            if (item && isUltimatePadlock(item, this.target)) groups.push(group as ZonedGroup);
+            if (item && isAbyssalSealLock(item, this.target)) groups.push(group as ZonedGroup);
         }
         return groups;
     }
@@ -1121,7 +1121,7 @@ export class PadlockEditorScreen extends Screen {
 
     protected override onLoad(): void {
         if (this.isInspect) {
-            previewCharacter ??= CharacterCreate(Player.AssetFamily, CharacterType.NPC, "UltimatePadlock_PreviewCharacter");
+            previewCharacter ??= CharacterCreate(Player.AssetFamily, CharacterType.NPC, "AbyssalSeal_PreviewCharacter");
             ServerAppearanceLoadFromBundle(previewCharacter, previewCharacter.AssetFamily, ServerAppearanceBundle(this.target.Appearance));
             CharacterRefresh(previewCharacter, false);
         }
