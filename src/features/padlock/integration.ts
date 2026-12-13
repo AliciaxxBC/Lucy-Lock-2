@@ -1,5 +1,5 @@
 import { PADLOCK_ASSET_NAME } from "@/config";
-import { onRemoteStorage, saveStorage } from "@/storage";
+import { saveStorage } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { BaseLock } from "@/core/roles";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
@@ -13,18 +13,6 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 
-export function markRemoteLocks(C: Character | null | undefined): void {
-    if (!C || C.IsPlayer() || !C.AbyssalSeal) return;
-    const locks = C.AbyssalSeal.padlock.locks ?? {};
-    for (const item of C.Appearance) {
-        if (!hasBaseLock(item)) continue;
-        if (locks[groupOf(item)]?.item.name === item.Asset.Name) mark(item);
-    }
-}
-
-function markAllRemoteLocks(): void {
-    for (const C of ChatRoomCharacter ?? []) markRemoteLocks(C);
-}
 
 /** InventoryLock's `AppliedBy` can be a number or a Character. */
 function appliedByMemberNumber(appliedBy: unknown): number {
@@ -189,13 +177,6 @@ function registerMenuHooks(): void {
         return result as never;
     });
 
-    hook("DrawPreviewIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const icons = args[0];
-        if (Array.isArray(icons)) {
-            args[0] = icons.map((icon: InventoryIcon | { name: string }) => (typeof icon === "string" ? icon : icon.name)) as InventoryIcon[];
-        }
-        return next(args);
-    });
 
     hook("DrawImageResize", HookPriority.ADD_BEHAVIOR, (args, next) => {
         if (args[0] === `Assets/Female3DCG/ItemMisc/Preview/${PADLOCK_ASSET_NAME}.png`) args[0] = PADLOCK_IMAGE;
@@ -214,10 +195,11 @@ function registerMenuHooks(): void {
     });
 
     // BC greys out (red) the room's Dress button and refuses its own wardrobe through this check.
-    const canChangeOwnClothes = Player.CanChangeOwnClothes;
-    Player.CanChangeOwnClothes = function (this: Character) {
-        return !outfitLocked(Player) && canChangeOwnClothes.call(this);
-    };
+    // Route the shared Player method through ModSDK so other addons' guards chain safely.
+    hook("Player.CanChangeOwnClothes", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        if (outfitLocked(Player)) return false;
+        return next(args);
+    });
 
     const refuseOwnWardrobe = () => toasts.error({ message: t("bc_status.outfit_locked"), duration: 4000 });
 
@@ -269,14 +251,12 @@ function registerSyncHooks(): void {
     hook("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
         const result = serverSync.run(() => next(args));
         return Promise.resolve(result).then(() => {
-            markAllRemoteLocks();
             checkPadlocks(Player, true);
         });
     });
 
     hookOptional("ChatRoomSyncMemberJoin", HookPriority.OBSERVE, (args, next) => {
         const result = serverSync.run(() => next(args));
-        markAllRemoteLocks();
         return result;
     });
 
@@ -314,7 +294,6 @@ function registerSyncHooks(): void {
         return result;
     });
 
-    onRemoteStorage(markRemoteLocks);
 }
 
 export function registerIntegrationHooks(): void {
