@@ -1,17 +1,21 @@
-/** Runs the generated standalone userscript in a fake BC page. */
+/** Verifies the compact loader and smoke-tests the complete bundled mod. */
 import fs from "node:fs";
 import vm from "node:vm";
 import chalk from "chalk";
 
 const packageData = JSON.parse(fs.readFileSync("package.json", "utf8"));
-const code = fs.readFileSync("dist/abyssal-seal.user.js", "utf8");
+const loaderCode = fs.readFileSync("dist/abyssal-seal.user.js", "utf8");
+const standaloneCode = fs.readFileSync("dist/abyssal-seal-standalone.user.js", "utf8");
+const bundleCode = fs.readFileSync("dist/bundle.js", "utf8");
 const errors = [];
 const noop = () => undefined;
-
 const endMarker = "// ==/UserScript==";
-const headerEnd = code.indexOf(endMarker);
-if (!code.startsWith("// ==UserScript==") || headerEnd < 0) errors.push("userscript metadata header is missing or malformed");
-const header = headerEnd >= 0 ? code.slice(0, headerEnd + endMarker.length) : "";
+const headerEnd = loaderCode.indexOf(endMarker);
+
+if (!loaderCode.startsWith("// ==UserScript==") || headerEnd < 0) {
+    errors.push("userscript metadata header is missing or malformed");
+}
+const header = headerEnd >= 0 ? loaderCode.slice(0, headerEnd + endMarker.length) : "";
 const requiredHeader = [
     "// @name         Abyssal Seal",
     "// @version      " + packageData.version,
@@ -25,13 +29,53 @@ const requiredHeader = [
     "// @downloadURL  https://raw.githubusercontent.com/AliciaxxBC/Lucy-Lock-2/main/abyssal-seal.user.js"
 ];
 for (const item of requiredHeader) if (!header.includes(item)) errors.push("userscript header is missing: " + item);
-if (header.includes("@require")) errors.push("standalone userscript must not use @require");
-if (!code.includes("Bondage Club not detected!")) errors.push("bundled runtime guard is missing");
+if (header.includes("@require")) errors.push("loader must not depend on a userscript @require directive");
+if (Buffer.byteLength(loaderCode, "utf8") > 5_000) errors.push("loader is unexpectedly large");
+if (!loaderCode.includes("https://cdn.jsdelivr.net/gh/AliciaxxBC/Lucy-Lock-2@main/bundle.js")) errors.push("loader bundle URL is missing");
+if (!loaderCode.includes("attempt < 5")) errors.push("loader retry logic is missing");
+if (!standaloneCode.includes("Bondage Club not detected!")) errors.push("standalone runtime guard is missing");
+if (!standaloneCode.includes(bundleCode.trim())) errors.push("standalone fallback does not contain the generated bundle");
 
 const downloadDoc = fs.readFileSync("DOWNLOAD.md", "utf8");
 if (!downloadDoc.includes("Latest version:** " + packageData.version)) errors.push("DOWNLOAD.md version does not match package.json");
+if (!downloadDoc.includes("jsDelivr")) errors.push("DOWNLOAD.md does not explain the hosted runtime bundle");
 
-const sandbox = {
+const injectedScripts = [];
+const pendingTimers = [];
+const loaderSandbox = {
+    Date: { now: () => 12345 },
+    console: { error: (...args) => errors.push(args.join(" ")) },
+    setTimeout: (callback, delay) => pendingTimers.push({ callback, delay }),
+    document: {
+        head: { appendChild: (script) => injectedScripts.push(script) },
+        createElement: (tag) => ({ tag, remove() { this.removed = true; } })
+    }
+};
+
+try {
+    const loaderBody = headerEnd >= 0 ? loaderCode.slice(headerEnd + endMarker.length) : loaderCode;
+    vm.runInNewContext(loaderBody, loaderSandbox, { filename: "abyssal-seal.user.js" });
+    if (injectedScripts.length !== 1) errors.push("loader did not inject exactly one initial script");
+    if (injectedScripts[0]?.src !== "https://cdn.jsdelivr.net/gh/AliciaxxBC/Lucy-Lock-2@main/bundle.js?12345") {
+        errors.push("loader did not request the cache-busted runtime bundle URL");
+    }
+    if (injectedScripts[0]?.crossOrigin !== "anonymous") errors.push("loader did not set anonymous cross-origin mode");
+
+    for (let attempt = 1; attempt <= 5; attempt++) {
+        injectedScripts.at(-1)?.onerror?.();
+        if (attempt < 5) {
+            const timer = pendingTimers.shift();
+            if (!timer || timer.delay !== attempt * 3000) errors.push("loader retry delay is incorrect for attempt " + attempt);
+            timer?.callback();
+        }
+    }
+    if (injectedScripts.length !== 5) errors.push("loader did not stop after five total attempts");
+    if (!injectedScripts.at(-1)?.removed) errors.push("loader did not remove the failed script element");
+} catch (error) {
+    errors.push("loader test threw " + String(error?.message ?? error));
+}
+
+const runtimeSandbox = {
     console: { log: noop, info: noop, debug: noop, warn: noop, error: (...args) => errors.push(args.map(String).join(" ")) },
     setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,
     TextEncoder, TextDecoder, URL, URLSearchParams, crypto, atob, btoa, structuredClone,
@@ -47,23 +91,26 @@ const sandbox = {
     ServerIsLoggedInAsync: () => new Promise(noop),
     document: { head: { appendChild: noop }, createElement: () => ({ style: {}, setAttribute: noop, append: noop }) }
 };
-sandbox.window = sandbox;
-sandbox.globalThis = sandbox;
+runtimeSandbox.window = runtimeSandbox;
+runtimeSandbox.globalThis = runtimeSandbox;
 
 try {
-    const executable = headerEnd >= 0 ? code.slice(headerEnd + endMarker.length) : code;
-    vm.runInNewContext(executable, sandbox, { filename: "abyssal-seal.user.js" });
+    const standaloneHeaderEnd = standaloneCode.indexOf(endMarker);
+    const executable = standaloneHeaderEnd >= 0 ? standaloneCode.slice(standaloneHeaderEnd + endMarker.length) : standaloneCode;
+    vm.runInNewContext(executable, runtimeSandbox, { filename: "abyssal-seal-standalone.user.js" });
     await new Promise((resolve) => setTimeout(resolve, 100));
 } catch (error) {
-    errors.push("uncaught " + (error?.name ?? "error") + ": " + String(error?.message ?? error).slice(0, 300));
+    errors.push("runtime smoke test threw " + (error?.name ?? "error") + ": " + String(error?.message ?? error).slice(0, 300));
 }
 
-const mods = sandbox.bcModSdk?.getModsInfo?.() ?? [];
-if (!mods.some((mod) => mod.name === "Abyssal Seal")) errors.push("mod not registered (registered: " + JSON.stringify(mods) + ")");
+const mods = runtimeSandbox.bcModSdk?.getModsInfo?.() ?? [];
+if (!mods.some((mod) => mod.name === "Abyssal Seal")) {
+    errors.push("bundled mod did not register with the Mod SDK (registered: " + JSON.stringify(mods) + ")");
+}
 
 if (errors.length > 0) {
     console.error(chalk.red("Userscript smoke test failed:"));
     for (const error of errors) console.error(chalk.red("  - " + error));
     process.exit(1);
 }
-console.log(chalk.green("Userscript smoke test passed: metadata is present and the bundled mod registers with the Mod SDK."));
+console.log(chalk.green("Userscript smoke test passed: compact loader injects/retries correctly and the bundled mod registers with the Mod SDK."));
