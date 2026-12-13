@@ -81,7 +81,7 @@ export function pendingPadlockSettings(target: Character, group: Group): Padlock
 
 /** Default settings for a padlock put on during this session; false if it is not ours. */
 export function openPadlockDraft(target: Character, group: Group): boolean {
-    const storage = target.UltimatePadlock;
+    const storage = target.AbyssalSeal;
     const item = InventoryGet(target, group);
     if (!isRemoteTarget(target) || !storage || !item || Number(item.Property?.LockMemberNumber) !== Player.MemberNumber) return false;
     const current = pending.get(group);
@@ -120,7 +120,7 @@ export function queuePadlockUpdate(target: Character, group: Group, edited: Padl
     };
     pending.set(group, { draft: current?.draft, settings: shown, change: { update: merged } });
     leaveSyncs(group);
-    const locks = target.UltimatePadlock?.padlock.locks;
+    const locks = target.AbyssalSeal?.padlock.locks;
     if (current?.draft && locks) locks[group] = shown;
 }
 
@@ -129,7 +129,7 @@ export function queuePadlockSync(target: Character, groups: Group[], update: Pad
     const pendingLock = inheritFrom ? pending.get(inheritFrom)?.change.update?.combinationToLock : undefined;
     if (!update.combinationToLock && pendingLock) update = { ...update, combinationToLock: pendingLock };
     const inherited = inheritFrom ? (pendingPadlockSettings(target, inheritFrom) ?? getPadlockSettings(target, inheritFrom))?.combination : undefined;
-    const locks = target.UltimatePadlock?.padlock.locks;
+    const locks = target.AbyssalSeal?.padlock.locks;
     for (const group of groups) {
         leaveSyncs(group);
         const current = pending.get(group);
@@ -163,7 +163,7 @@ export interface RemotePadlockChanges {
 
 /** Empties the queue; `undefined` when there is nothing to send. */
 export function takePadlockChanges(target: Character | null): RemotePadlockChanges | undefined {
-    const locks = target?.UltimatePadlock?.padlock.locks;
+    const locks = target?.AbyssalSeal?.padlock.locks;
     const changes: Partial<Record<Group, RemotePadlockChange>> = {};
     const queuedSyncs = syncs;
     syncs = [];
