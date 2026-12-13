@@ -19,9 +19,17 @@ export function playerLockGroups(): Group[] {
     return Object.keys(modStorage.padlock.locks ?? {}) as Group[];
 }
 
+/** Stored Abyssal slots that are not currently occupied by a foreign base lock. */
+export function nonForeignPadlockGroups(target: Character | null | undefined): Group[] {
+    const storage = storageOf(target);
+    if (!target || !storage) return [];
+    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).filter((group) =>
+        !isForeignLockedItem(InventoryGet(target, group)));
+}
+
 export function playerCheatsBlocked(): boolean {
     // A foreign lock occupying the same slot must never inherit Abyssal Seal protections.
-    const groups = playerLockGroups().filter((group) => !isForeignLockedItem(InventoryGet(Player, group)));
+    const groups = nonForeignPadlockGroups(Player);
     if (groups.length === 0) return false;
     if (modStorage.padlock.strict === true) return true;
     return !!modStorage.padlock.enabled && groups.some((group) => getPadlockSettings(Player, group)?.preventCheatCommands);
@@ -97,8 +105,7 @@ function holdsKeyAs(group: Group, member: number, wearer: Character, relationshi
 function outfitLocked(wearer: Character, holdsKey: (group: Group) => boolean): boolean {
     const storage = storageOf(wearer);
     if (!storage?.padlock.enabled) return false;
-    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).some((group) =>
-        !isForeignLockedItem(InventoryGet(wearer, group)) &&
+    return nonForeignPadlockGroups(wearer).some((group) =>
         !!getPadlockSettings(wearer, group)?.lockOutfit && !holdsKey(group));
 }
 
