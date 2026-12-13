@@ -4,7 +4,6 @@ import { PadlockEditorScreen } from "@/ui/screens/PadlockEditorScreen";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { getPadlockSettings, isAbyssalSealLock } from "./registry";
 import { sendPutPadlock } from "./network";
-import { markRemoteLocks } from "./integration";
 import { logger } from "@/sdk/log";
 import { t } from "@/i18n";
 import { sendLocal } from "@/sdk/messaging";
@@ -66,7 +65,6 @@ export async function inspectPadlock(): Promise<void> {
             DialogLeave();
             return;
         }
-        markRemoteLocks(target);
         if (remote) remoteControlState.inspecting = group;
         await CommonSetScreen("Character", INSPECT_SCREEN_NAME as ModuleScreens["Character"]);
         DialogLeave();
