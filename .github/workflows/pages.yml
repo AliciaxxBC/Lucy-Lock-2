@@ -4,6 +4,11 @@ name: Build and publish
 on:
   push:
     branches: [main, dev]
+    paths-ignore:
+      - abyssal-seal.user.js
+      - bundle.js
+      - bundle.js.map
+      - DOWNLOAD.md
   workflow_dispatch:
 
 permissions:
@@ -51,10 +56,11 @@ jobs:
         run: |
           cp build/main/dist/abyssal-seal.user.js ./abyssal-seal.user.js
           cp build/main/dist/bundle.js ./bundle.js
+          cp build/main/dist/bundle.js.map ./bundle.js.map
           cp build/main/DOWNLOAD.md ./DOWNLOAD.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add abyssal-seal.user.js bundle.js DOWNLOAD.md
+          git add abyssal-seal.user.js bundle.js bundle.js.map DOWNLOAD.md
           if ! git diff --cached --quiet; then
             git commit -m "Publish Abyssal Seal loader and bundle"
             git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
@@ -67,6 +73,7 @@ jobs:
           path: |
             site/abyssal-seal.user.js
             site/bundle.js
+            site/bundle.js.map
             site/abyssal-seal-standalone.user.js
           if-no-files-found: error
           retention-days: 14
