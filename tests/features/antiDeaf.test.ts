@@ -28,7 +28,7 @@ const { sendPacket } = await import("@/sdk/messaging");
 const OWNER = 1;
 const LOVER = 2;
 const FRIEND = 3;
-const ask = (member: number, off: boolean) => handlers.get("antiDeaf")!({ off }, { memberNumber: member, name: "X", character: { MemberNumber: member } });
+const ask = (member: number, off: boolean) => handlers.get("abyssalSeal.antiDeaf")!({ off }, { memberNumber: member, name: "X", character: { MemberNumber: member } });
 
 beforeAll(() => {
     relations.set(OWNER, { ...NO_RELATIONSHIP, isOwner: true });
@@ -55,14 +55,14 @@ describe("anti deafen requests", () => {
         expect(ask(LOVER, true)).toEqual({ result: "pending" });
         expect(padlock.antiDeafOff).toBeUndefined();
         modal.buttons[1].onClick();
-        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("antiDeafAnswer", { off: true, accepted: true }, LOVER));
+        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("abyssalSeal.antiDeafAnswer", { off: true, accepted: true }, LOVER));
         expect(padlock.antiDeafOff).toBe(true);
     });
 
     it("changes nothing when the wearer refuses", async () => {
         ask(LOVER, true);
         modal.buttons[0].onClick();
-        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("antiDeafAnswer", { off: true, accepted: false }, LOVER));
+        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("abyssalSeal.antiDeafAnswer", { off: true, accepted: false }, LOVER));
         expect(padlock.antiDeafOff).toBeUndefined();
     });
 
