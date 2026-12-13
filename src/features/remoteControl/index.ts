@@ -87,7 +87,7 @@ type RejectReason = (typeof REJECT_REASONS)[number];
 interface ConnectResponse {
     rejectReason?: RejectReason | string
     bundle?: ServerAccountDataSynced
-    /** The wearer's public mod data: the controller needs it to offer the Divine Padlock. */
+    /** The wearer's public mod data: the controller needs it to offer the Abyssal Seal. */
     storage?: unknown
     /** Takes padlock changes with the outfit. */
     padlocks?: boolean
@@ -373,7 +373,7 @@ async function connect(targetNumber: number): Promise<void> {
         } as ServerAccountDataSynced, targetNumber);
         takePadlockChanges(null);
         const storage = sanitizeRemoteStorage(response.data.storage);
-        if (storage) character.UltimatePadlock = storage;
+        if (storage) character.AbyssalSeal = storage;
         remoteControlState.interacting = true;
         remoteControlState.padlockChanges = response.data.padlocks === true;
         remoteControlState.padlockSync = response.data.padlockSync === true;
