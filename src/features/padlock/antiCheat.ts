@@ -8,7 +8,7 @@ import { scheduleRestore } from "./enforcement";
 import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
-import { markPermanentStrict } from "./asealstrictMark";
+import { markPermanentStrict } from "./strictMark";
 import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, restoreCooldown, safewordAction } from "./guards";
 import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
 import { breakRefusal } from "./collarLock";
