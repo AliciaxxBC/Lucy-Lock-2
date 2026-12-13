@@ -5,6 +5,11 @@ export function isMarked(item: Item | null | undefined): boolean {
     return item?.Property?.AbyssalSeal === true;
 }
 
+/** A locked item without our marker belongs to another lock system. Never claim it. */
+export function isForeignLockedItem(item: Item | null | undefined): boolean {
+    return !!item?.Property?.LockedBy && !isMarked(item);
+}
+
 export function mark(item: Item): void {
     item.Property ??= {};
     item.Property.AbyssalSeal = true;
