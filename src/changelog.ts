@@ -17,7 +17,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             "Abyssal Seal recognises locks only by its explicit item marker; a shared BC base-lock type or matching slot/item name is never enough.",
             "Divine Padlock markers take precedence; remote sync, pending locks, timers, watchdogs and protections leave foreign locks untouched.",
             "Shared game methods use ModSDK hooks, and remote undo compares addon markers and lock owners.",
-            "The interface and existing features are unchanged."
+            "The interface and existing features are unchanged.",
+            "The shared ShowUngarbledMessages preference composes with Divine Padlock and WCE updates instead of replacing their callbacks."
         ]
     },
     {
